@@ -1,0 +1,552 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TaxiGo Шемонаиха</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#111111"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>*{box-sizing:border-box;font-family:Arial}body{max-width:430px;margin:0 auto;background:#FFD500;min-height:100vh;padding-bottom:20px}
+.tabs{display:flex;background:#111;padding:6px;gap:6px;position:sticky;top:0;z-index:1000}
+.tabs button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:800;cursor:pointer;background:#333;color:#fff}
+.tabs button.active{background:#FFD500;color:#111}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;margin:12px;border-radius:20px;padding:16px}
+#map{height:300px;border-radius:20px;margin:0 12px;border:3px solid #111}
+input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;margin-bottom:10px;font-size:16px}
+.btn{width:100%;background:#111;color:#FFD500;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;margin-top:8px}
+.btn-online{background:#22c55e;color:#FFD500}
+.btn-offline{background:#e53935;color:#fff}
+.btn-here{padding:16px;font-size:17px;background:#0a9d4d;color:#fff;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #eee}
+.hidden{display:none !important}
+.big{font-size:20px;font-weight:800}
+.lbl{font-size:12px;font-weight:800;color:#666;margin:0 0 4px 4px}
+.lbl-big{font-size:16px;font-weight:900;color:#111;margin:0 0 6px 2px;letter-spacing:.2px}
+.map-hint{text-align:center;font-size:13px;font-weight:800;margin:6px 12px 0;background:#111;color:#FFD500;padding:8px;border-radius:10px}
+.driver-card{display:flex;gap:12px;align-items:center;background:#e8ffe8;border-radius:16px;padding:12px;margin-top:12px}
+.driver-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #FFD500;background:#ddd;flex-shrink:0}
+.driver-photo-empty{width:72px;height:72px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid #FFD500;flex-shrink:0}
+.photo-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #FFD500;display:block;margin:0 auto 10px}
+.summary{display:flex;gap:12px;align-items:flex-start;padding-bottom:12px;margin-bottom:10px}
+.summary-left{flex:1;min-width:0}
+.summary-line{font-size:15px;margin-top:5px;word-break:break-word}
+.summary-line:first-child{margin-top:0}
+.summary-line b{font-weight:900}
+.summary-right{width:84px;flex-shrink:0;text-align:center;cursor:pointer}
+.summary-photo{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #FFD500;background:#ddd;display:block;margin:0 auto}
+.summary-photo-empty{width:84px;height:84px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-size:34px;border:3px solid #FFD500;margin:0 auto}
+.btn-row-small{display:flex;gap:8px;margin-bottom:12px}
+.btn-profile-small{flex:1;background:#FFD500;color:#111;font-weight:900;font-size:12px;padding:9px 4px;border:none;border-radius:20px;cursor:pointer;white-space:nowrap}
+.admin-stat{display:flex;gap:8px;flex-wrap:wrap}
+.admin-stat-box{flex:1;min-width:100px;background:#FFD500;border-radius:14px;padding:10px;text-align:center}
+.admin-stat-box b{font-size:20px;display:block}
+.admin-stat-box span{font-size:11px;font-weight:800;color:#444}
+.admin-driver{border:2px solid #eee;border-radius:14px;padding:10px;margin-top:10px}
+.admin-driver.blocked{border-color:#e53935;background:#fff5f5}
+.admin-order{border:2px solid #eee;border-radius:14px;padding:10px;margin-top:10px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.badge-searching{background:#FFD500}
+.badge-accepted{background:#4285F4;color:#fff}
+.badge-finished{background:#22c55e;color:#fff}
+.badge-cancelled{background:#e53935;color:#fff}
+.badge-online{background:#22c55e;color:#fff}
+.badge-offline{background:#eee}
+.badge-blocked{background:#e53935;color:#fff}
+.mini-btn{padding:8px 6px;font-size:12px;border-radius:10px;border:none;font-weight:800;cursor:pointer;flex:1}
+.mini-row{display:flex;gap:6px;margin-top:8px}
+</style></head><body>
+<div class="tabs"><button class="active" onclick="show('p',this)">🧑 Пассажир</button><button onclick="show('d',this)">🚕 Водитель</button><button id="adminTab" class="hidden" onclick="show('a',this)">🛠 Админ</button></div>
+
+<div id="page-p" class="page active">
+  <div class="card"><b>TaxiGo Шемонаиха</b><br><small id="conn">Подключение...</small><br><button class="btn" style="padding:10px;font-size:14px;background:#0a9d4d;color:#fff" onclick="installApp(event)">УСТАНОВИТЬ → 📱</button></div>
+  <div class="map-hint" id="mapHint">👇 Нажми 1 кнопку, и ты на карте</div>
+  <div id="map"></div>
+  <div class="card">
+    <input id="pPhone" placeholder="Твой номер: +7 700 123 45 67">
+    <div class="lbl lbl-big">📍 ОТКУДА ЗАБРАТЬ:</div>
+    <input id="from" value="Нажми кнопку «Я ЗДЕСЬ» ниже">
+    <button class="btn btn-here" id="hereBtn" onclick="setMyLocation()">📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА</button>
+    <div class="lbl lbl-big">🏁 КУДА ЕХАТЬ:</div>
+    <input id="to" value="Выбери из списка или ткни на карту">
+    <select id="toSel" onchange="setInter()"><option value="">— Выбери населенный пункт —</option><optgroup label="Шемонаиха"><option value="2|Шемонаиха">Шемонаиха, по городу</option></optgroup><optgroup label="Вавилонский округ"><option value="12|с. Камышинка">с. Камышинка, 12 км</option><option value="17|с. Пруггерово">с. Пруггерово, 17 км</option><option value="18|с. Сугатовка">с. Сугатовка, 18 км</option><option value="23|с. Горкуново">с. Горкуново, 23 км</option><option value="23|с. Кенюхово">с. Кенюхово, 23 км</option></optgroup><optgroup label="Верх-Убинский округ"><option value="43|с. Верх-Уба">с. Верх-Уба, 43 км</option></optgroup><optgroup label="Волчанский округ"><option value="17|с. Березовка">с. Березовка, 17 км</option><option value="22|с. Волчанка">с. Волчанка, 22 км</option><option value="25|с. Крюковка">с. Крюковка, 25 км</option><option value="34|с. Кандыковка">с. Кандыковка, 34 км</option><option value="41|с. Большая речка">с. Большая речка, 41 км</option></optgroup><optgroup label="Выдрихинский округ"><option value="10|с. Межовка">с. Межовка, 10 км</option><option value="20|с. Выдриха">с. Выдриха, 20 км</option></optgroup><optgroup label="Зевакинский округ"><option value="52|с. Зевакино">с. Зевакино, 52 км</option><option value="53|с. Новая Убинка">с. Новая Убинка, 53 км</option><option value="55|с. Убинка">с. Убинка, 55 км</option></optgroup><optgroup label="Каменевский округ"><option value="16|с. Коневка">с. Коневка, 16 км</option><option value="18|с. Рулиха">с. Рулиха, 18 км</option><option value="20|с. Рассыпное">с. Рассыпное, 20 км</option><option value="23|ст. Рулиха">ст. Рулиха, 23 км</option><option value="27|с. Михайловка">с. Михайловка, 27 км</option></optgroup><optgroup label="Октябрьский округ"><option value="10|с. Октябрьское">с. Октябрьское, 10 км</option><option value="16|с. Садовое">с. Садовое, 16 км</option><option value="25|с. Луговое">с. Луговое, 25 км</option></optgroup><optgroup label="Первомайская п.а."><option value="50|п. Первомайский">п. Первомайский, 50 км</option><option value="55|с. Ново-Ильинка">с. Ново-Ильинка, 55 км</option><option value="55|с. Барашки">с. Барашки, 55 км</option></optgroup><optgroup label="Разинский округ"><option value="6|с. Красная Шемонаиха">с. Красная Шемонаиха, 6 км</option><option value="13|с. Белый Камень">с. Белый Камень, 13 км</option><option value="20|с. Медведка">с. Медведка, 20 км</option></optgroup><optgroup label="Усть-Таловская п.а."><option value="5|с. Березовка">с. Березовка, 5 км</option><option value="9|с. Половинка">с. Половинка, 9 км</option><option value="10|п. Усть-Таловка">п. Усть-Таловка, 10 км</option><option value="21|с. Заречное">с. Заречное, 21 км</option></optgroup></select>
+    <select id="toCitySel" onchange="setCity()"><option value="">— Выбери город —</option><option value="105|г. Усть-Каменогорск">г. Усть-Каменогорск, 105 км</option><option value="130|г. Семей">г. Семей, 130 км</option></select>
+    <div class="row"><span>Расстояние</span><b id="km">—</b></div>
+    <div class="row"><span>Тип</span><b id="type">Выбери куда ехать</b></div>
+    <div class="row"><span>Цена</span><b id="priceTxt">—</b></div>
+    <button class="btn" onclick="createOrder()">Заказать • <span id="priceBtn">—</span></button>
+    <button class="btn hidden" id="cancelBtn" style="background:#e53935;color:#fff" onclick="cancelOrder()">❌ Отменить заказ</button>
+    <div id="orderStatus" class="hidden" style="margin-top:10px"></div>
+    <div id="driverInfo" class="hidden"></div>
+  </div>
+</div>
+
+<div id="page-d" class="page">
+  <div class="card" id="driverLoginBox">
+    <b>Водитель • Шемонаиха</b><br><br>
+    <div class="lbl">НОМЕР ТЕЛЕФОНА:</div>
+    <input id="loginPhone" placeholder="+7 700 123 45 67">
+    <div class="lbl">ПАРОЛЬ:</div>
+    <input id="loginPass" type="password" placeholder="Твой пароль">
+    <button class="btn" onclick="driverLogin()">Войти →</button>
+    <small style="color:#666">Нет профиля? Введи номер и пароль, откроется регистрация.</small>
+  </div>
+  <div class="card hidden" id="driverProfileBox">
+    <b>Водитель • Шемонаиха</b> <span id="dHello" style="color:#0a9d4d;font-weight:800"></span><br><br>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onDriverPhoto(this)">
+    <div class="summary" id="driverSummary">
+      <div class="summary-left">
+        <div class="summary-line"><b>Водитель:</b> <span id="sName">Хабиб</span></div>
+        <div class="summary-line"><b>Телефон:</b> <span id="sPhone">+77078825401</span></div>
+        <div class="summary-line"><b>Марка авто:</b> <span id="sCar">Toyota Hilux Surf</span></div>
+        <div class="summary-line"><b>Госномер:</b> <span id="sCarNum">205</span></div>
+      </div>
+      <div class="summary-right" onclick="document.getElementById('photoInput').click()" title="Нажми, чтобы сменить фото">
+        <img id="sPhoto" class="summary-photo hidden">
+        <div id="sPhotoEmpty" class="summary-photo-empty">🚕</div>
+      </div>
+    </div>
+    <div class="btn-row-small">
+      <button class="btn-profile-small" onclick="installApp(event)">УСТАНОВИТЬ -> 📱</button>
+      <button class="btn-profile-small" onclick="toggleEdit()">ПРОФИЛЬ</button>
+    </div>
+    <div id="driverEditWrap" class="hidden">
+      <input id="dPhone" placeholder="Номер водителя" readonly style="background:#f5f5f5">
+      <input id="dName" placeholder="Имя">
+      <input id="dCar" placeholder="Машина: Granta, белый">
+      <input id="dCarNum" placeholder="Гос. номер: 123 ABC 16">
+      <button class="btn" id="saveProfileBtn" onclick="registerDriver()">💾 Сохранить профиль</button>
+      <button class="btn" style="background:#fff;color:#111;border:2px solid #111;margin-top:8px" onclick="togglePass()">🔑 Сменить пароль</button>
+      <div id="passWrap" class="hidden" style="margin-top:10px">
+        <input id="oldPass" type="password" placeholder="Старый пароль (например 1234)">
+        <input id="newPass" type="password" placeholder="Новый пароль">
+        <input id="newPass2" type="password" placeholder="Новый пароль ещё раз">
+        <button class="btn" onclick="changeDriverPass()">💾 Сохранить новый пароль</button>
+      </div>
+    </div>
+    <button id="onlineBtn" class="btn btn-online" onclick="toggleOnline()">🟢 На линии</button>
+    <button class="btn" style="background:#fff;color:#111;border:2px solid #111" onclick="logoutDriver()">🚪 Выйти</button>
+  </div>
+  <div class="card hidden" id="driverRegBox">
+    <b>Регистрация нового водителя</b><br><small>Номер <b id="regPhoneTxt"></b> не найден, заполни профиль:</small><br><br>
+    <input type="file" id="photoInputReg" accept="image/*" style="display:none" onchange="onDriverPhoto(this)">
+    <div style="text-align:center;cursor:pointer;margin-bottom:10px" onclick="document.getElementById('photoInputReg').click()">
+      <img id="dPhotoPreview2" class="photo-preview hidden">
+      <div id="regPhotoEmpty" style="width:84px;height:84px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:34px;border:3px solid #FFD500;margin:0 auto">📷</div>
+    </div>
+    <input id="rName" placeholder="Имя">
+    <input id="rCar" placeholder="Машина: Granta, белый">
+    <input id="rCarNum" placeholder="Гос. номер: 123 ABC 16">
+    <input id="rPass" type="password" placeholder="Придумай пароль (от 4 символов)">
+    <button class="btn" onclick="registerNewDriver()">✅ Зарегистрироваться</button>
+    <button class="btn" style="background:#fff;color:#111;border:2px solid #111" onclick="backToLogin()">← Назад к входу</button>
+  </div>
+  <div class="card"><b>Входящие заказы</b><div id="driverOrders">Загрузка...</div></div>
+  <div class="card">Баланс: <b id="dBal">0 ₸</b></div>
+</div>
+
+<div id="page-a" class="page">
+  <div class="card"><b>📊 Админ • Сводка</b><div id="adminStats" style="margin-top:10px">Загрузка...</div><button class="btn" style="padding:10px;font-size:14px" onclick="loadAdmin();loadAdminDrivers();">🔄 Обновить админку</button><button class="btn" style="padding:10px;font-size:14px;background:#e53935;color:#fff;margin-top:8px" onclick="clearAllOrders()">🗑 Удалить ВСЕ заказы</button></div>
+  <div class="card"><b>👨‍✈️ Админ • Водители</b><div id="adminDrivers">Загрузка...</div></div>
+  <div class="card"><b>🧾 Админ • Заказы</b><div id="adminList">Загрузка...</div></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://vyttcecoddeeagdkaxvx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G-vKjx4YDo_qxbWKPIRFaw_EciwhBBN";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const ADMIN_PHONE = '+77078825401';
+let price=0, kmVal=0, fromLat=50.629, fromLng=81.904, toLat=null, toLng=null;
+let myOrderId=null, myDriverId=null, myDriverPhone='', pollTimer=null, deferredPrompt=null, driverPhoto='', isOnline=false;
+let mapClickStep='to', markerFrom=null, markerTo=null, pendingPhone='', pendingPass='';
+let acceptedOrderId=null, acceptedOrderData=null, acceptingNow=false;
+let driverMarker=null, driverWatchTimer=null, lastDriverPos=null, driverLocTimer=null, passengerPollTimer=null, lastPassengerStatus='';
+function normPhone(p){ p = String(p||'').replace(/[^0-9+]/g,''); if(p.startsWith('8')) p = '+7' + p.slice(1); if(p.startsWith('7') && !p.startsWith('+')) p = '+' + p; return p; }
+function shortTxt(t){ t=String(t||''); if(t.length>45) return t.slice(0,45)+'…'; return t||'—'; }
+function fmtDate(d){ try{ let dt=new Date(d); return dt.toLocaleDateString('ru-RU')+' '+dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function statusBadge(s){ if(s==='searching') return '<span class="badge badge-searching">🔍 ИЩЕТСЯ</span>'; if(s==='accepted') return '<span class="badge badge-accepted">🚕 ПРИНЯТ</span>'; if(s==='finished') return '<span class="badge badge-finished">✅ ЗАВЕРШЁН</span>'; if(s==='cancelled') return '<span class="badge badge-cancelled">❌ ОТМЕНЁН</span>'; return '<span class="badge">'+s+'</span>'; }
+function cleanCarAndNum(d){
+  let carRaw = String(d.car||'');
+  let carClean = carRaw.split('| Гос:')[0].trim();
+  let numClean = String(d.car_number||d.car_num||'').split('|')[0].trim();
+  if(!numClean && carRaw.includes('| Гос:')){ numClean = carRaw.split('| Гос:')[1].trim(); }
+  if(!carClean) carClean = '—';
+  return {carClean, numClean: numClean||'не указан'};
+}
+function savePhotoLocal(p){ if(p){ try{ localStorage.setItem('taxigo_driver_photo', p); }catch(e){} } }
+function loadPhotoLocal(){ try{ return localStorage.getItem('taxigo_driver_photo')||''; }catch(e){ return ''; } }
+driverPhoto = loadPhotoLocal();
+function isAdminDriver(){ return normPhone(myDriverPhone||'') === ADMIN_PHONE && !!myDriverId; }
+function updateAdminVisibility(){
+  let tab = document.getElementById('adminTab');
+  if(!tab) return;
+  if(isAdminDriver()){
+    tab.classList.remove('hidden');
+  } else {
+    tab.classList.add('hidden');
+    let adminPage = document.getElementById('page-a');
+    if(adminPage && adminPage.classList.contains('active')){
+      adminPage.classList.remove('active');
+      document.getElementById('page-p').classList.add('active');
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      document.querySelector('.tabs button').classList.add('active');
+    }
+  }
+}
+function getLocalDriver(){ try{ let s=localStorage.getItem('taxigo_driver'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function getCurrentDriverNamePhone(){
+  let local = getLocalDriver();
+  let name = (document.getElementById('dName') && document.getElementById('dName').value.trim()) || (local && local.name) || (document.getElementById('sName') && document.getElementById('sName').textContent.trim()) || '';
+  let phone = normPhone((document.getElementById('dPhone') && document.getElementById('dPhone').value.trim()) || (local && local.phone) || (document.getElementById('loginPhone') && document.getElementById('loginPhone').value.trim()) || (document.getElementById('sPhone') && document.getElementById('sPhone').textContent.trim()) || '');
+  if(name==='Водитель' || name==='Без имени') name='';
+  return {name, phone};
+}
+function saveAccepted(o){ acceptedOrderId=o.id; acceptedOrderData=o; try{ localStorage.setItem('taxigo_accepted_order', JSON.stringify(o)); }catch(e){} }
+function clearAccepted(){ acceptedOrderId=null; acceptedOrderData=null; try{ localStorage.removeItem('taxigo_accepted_order'); }catch(e){} }
+function loadAcceptedLocal(){ try{ let s=localStorage.getItem('taxigo_accepted_order'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function saveMyOrder(id, orderPrice){ myOrderId=id; try{ localStorage.setItem('taxigo_my_order', JSON.stringify({id:id, price: orderPrice||price})); }catch(e){} }
+function clearMyOrder(){ myOrderId=null; try{ localStorage.removeItem('taxigo_my_order'); }catch(e){} if(passengerPollTimer){ clearInterval(passengerPollTimer); passengerPollTimer=null; } }
+async function releaseMyOrder(){ if(!acceptedOrderId) return; await sb.from('orders').update({status:'searching', driver_id: null}).eq('id', acceptedOrderId).eq('driver_id', myDriverId); clearAccepted(); }
+async function checkAcceptedStillValid(){ let la = loadAcceptedLocal(); if(!la) return false; let {data} = await sb.from('orders').select('*').eq('id', la.id).maybeSingle(); if(!data || data.status !== 'accepted' || data.driver_id !== myDriverId){ clearAccepted(); return false; } saveAccepted(data); renderAcceptedOrder(data); return true; }
+function calc(km){ return km>25 ? Math.round((1000+km*180)/10)*10 : Math.round(Math.max(500,150+km*120)/10)*10; }
+function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= km>25?'Межгород • '+label:'По Шемонаихе'; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
+function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let citySel=document.getElementById('toCitySel'); if(citySel) citySel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; upd(+d,n); }
+function setCity(){ let v=document.getElementById('toCitySel').value; if(!v) return; let sel=document.getElementById('toSel'); if(sel) sel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; upd(+d,n); }
+function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ loadAdmin(); loadAdminDrivers(); } }
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+async function installApp(e){ if(e) e.stopPropagation(); if(window.matchMedia('(display-mode: standalone)').matches){alert('Уже установлено');return} if(deferredPrompt){deferredPrompt.prompt(); let r=await deferredPrompt.userChoice; deferredPrompt=null; return} if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('На Айфоне: Поделиться → На экран «Домой» → Добавить')} else {alert('Нажми три точки ⋮ → Добавить на главный экран')} }
+function compressImage(file){ return new Promise((res,rej)=>{ let r=new FileReader(); r.onload=e=>{ let img=new Image(); img.onload=()=>{ let max=400,w=img.width,h=img.height; if(w>max){h=h*max/w;w=max} if(h>max){w=w*max/h;h=max} let c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.6)); }; img.onerror=rej; img.src=e.target.result; }; r.onerror=rej; r.readAsDataURL(file); }); }
+async function onDriverPhoto(inp){
+  if(!inp.files||!inp.files[0]) return;
+  try{
+    driverPhoto=await compressImage(inp.files[0]);
+    savePhotoLocal(driverPhoto);
+    let p2=document.getElementById('dPhotoPreview2');
+    if(p2){ p2.src=driverPhoto; p2.classList.remove('hidden'); let re=document.getElementById('regPhotoEmpty'); if(re) re.style.display='none'; }
+    updateSummary();
+    if(myDriverId){
+      await sb.from('drivers').update({photo: driverPhoto}).eq('id', myDriverId);
+      try{ let s=localStorage.getItem('taxigo_driver'); if(s){ let d=JSON.parse(s); d.photo=driverPhoto; localStorage.setItem('taxigo_driver', JSON.stringify(d)); } }catch(e){}
+    }
+  }catch(e){ alert('Не удалось прочитать фото'); }
+  inp.value='';
+}
+var map=L.map('map').setView([50.629,81.904],14); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+async function getAddressFromCoords(lat,lng){
+  try{
+    let url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng+'&zoom=18&addressdetails=1&accept-language=ru';
+    let r = await fetch(url).then(x=>x.json());
+    if(!r || !r.address) return null;
+    let a = r.address;
+    let parts = [];
+    let road = a.road || a.pedestrian || a.footway || a.cycleway || '';
+    let house = a.house_number || '';
+    if(road) parts.push(road + (house ? ', ' + house : ''));
+    let place = a.village || a.town || a.city || a.suburb || a.hamlet || '';
+    if(place) parts.push(place);
+    if(!parts.length && r.display_name) return r.display_name.split(',').slice(0,3).join(',').trim();
+    return parts.join(', ');
+  }catch(e){ return null; }
+}
+async function applyFrom(lat,lng,label){
+  fromLat=lat; fromLng=lng;
+  if(markerFrom) markerFrom.remove();
+  markerFrom=L.marker([lat,lng], {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🟢 ОТКУДА: '+label).openPopup();
+  map.setView([lat,lng],15);
+  document.getElementById('from').value=label+' 📍';
+  mapClickStep='to';
+  document.getElementById('mapHint').textContent='✅ Ты на карте! Теперь выбери КУДА ехать сверху или ткни на карту';
+  document.getElementById('hereBtn').textContent='✅ ТЫ ЗДЕСЬ, точка поставлена';
+  setTimeout(()=>{ document.getElementById('hereBtn').textContent='📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА'; },3000);
+  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; upd(Math.max(0.5,d),'Шемонаиха'); }
+  let needAddress = label.includes('Моё местоположение') || label.includes('Твоё местоположение') || label.includes('Центр карты') || label.includes('местоположение');
+  if(needAddress){
+    document.getElementById('from').value='Определяю адрес...';
+    let addr = await getAddressFromCoords(lat,lng);
+    if(addr){
+      document.getElementById('from').value = addr + ' 📍';
+      if(markerFrom) markerFrom.bindPopup('🟢 ОТКУДА: ' + addr).openPopup();
+    } else {
+      document.getElementById('from').value = label + ' 📍';
+    }
+  }
+}
+async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
+map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; upd(Math.max(0.5,d),'Шемонаиха'); });
+sb.from('orders').select('id').limit(1).then(({error})=>{ document.getElementById('conn').textContent = error ? '❌ Ошибка: '+error.message : '✅ Сервер подключён'; });
+
+// --- ВОДИТЕЛЬ НА КАРТЕ У КЛИЕНТА ---
+function clearDriverMarker(){ if(driverMarker){ driverMarker.remove(); driverMarker=null; } if(driverWatchTimer){ clearInterval(driverWatchTimer); driverWatchTimer=null; } lastDriverPos=null; }
+function startWatchDriver(driverId){
+  if(!driverId) return;
+  clearDriverMarker();
+  async function tick(){
+    let {data: drv} = await sb.from('drivers').select('lat,lng,name').eq('id', driverId).maybeSingle();
+    if(!drv || !drv.lat || !drv.lng) return;
+    let moved = !lastDriverPos || Math.abs(lastDriverPos.lat - drv.lat) > 0.0001 || Math.abs(lastDriverPos.lng - drv.lng) > 0.0001;
+    lastDriverPos = {lat: drv.lat, lng: drv.lng};
+    if(!driverMarker){
+      driverMarker = L.marker([drv.lat, drv.lng], {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🚕 Водитель: '+(drv.name||'')).openPopup();
+      try{ map.setView([drv.lat, drv.lng], 14); document.getElementById('map').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+    } else {
+      driverMarker.setLatLng([drv.lat, drv.lng]);
+    }
+    let hint = document.getElementById('mapHint');
+    if(hint) hint.textContent = moved ? '🚕 Водитель едет к тебе, синяя точка на карте' : '🚕 Водитель стоит на месте, синяя точка не двигается';
+  }
+  tick();
+  driverWatchTimer = setInterval(tick, 10000);
+}
+
+// --- ВОДИТЕЛЬ ОТПРАВЛЯЕТ СВОЮ ТОЧКУ ---
+function startDriverLocation(){
+  if(driverLocTimer) clearInterval(driverLocTimer);
+  async function send(){
+    if(!myDriverId || !isOnline) return;
+    if(!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      await sb.from('drivers').update({lat: pos.coords.latitude, lng: pos.coords.longitude}).eq('id', myDriverId);
+    }, ()=>{}, {timeout:5000, maximumAge:10000});
+  }
+  send();
+  driverLocTimer = setInterval(send, 10000);
+}
+function stopDriverLocation(){ if(driverLocTimer){ clearInterval(driverLocTimer); driverLocTimer=null; } }
+
+async function showDriverInfo(driverId, phone){ if(!driverId) return; let {data: drv} = await sb.from('drivers').select('*').eq('id',driverId).single(); if(!drv) return; let {carClean, numClean} = cleanCarAndNum(drv); let photo = drv.photo || loadPhotoLocal(); let photoHtml = photo ? `<img class="driver-photo" src="${photo}">` : `<div class="driver-photo-empty">🚕</div>`; document.getElementById('driverInfo').classList.remove('hidden'); document.getElementById('driverInfo').innerHTML = `<div class="driver-card">${photoHtml}<div style="flex:1;min-width:0"><b style="font-size:17px">${drv.name||'Водитель'}</b><br><span style="font-size:14px">🚗 ${carClean}</span><br><span style="font-size:14px;font-weight:800">🔢 Гос: ${numClean}</span><br><span style="font-size:13px;color:#666">📱 ${drv.phone||phone||''}</span></div></div><a href="tel:${drv.phone}" style="display:block;background:#111;color:#FFD500;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;margin-top:10px">📞 ПОЗВОНИТЬ ВОДИТЕЛЮ</a><div style="font-size:12px;color:#666;text-align:center;margin-top:8px">Синяя точка на карте — это водитель. Если она стоит на месте, жми «Отменить заказ».</div>`; startWatchDriver(driverId); }
+
+// --- ПАССАЖИР: СТАТУС ЗАКАЗА, НЕ ТЕРЯЕТСЯ ПОСЛЕ ОБНОВЛЕНИЯ ---
+function renderPassengerStatus(o){
+  if(!o) return;
+  document.getElementById('orderStatus').classList.remove('hidden');
+  document.getElementById('from').value = o.from_text || document.getElementById('from').value;
+  document.getElementById('to').value = o.to_text || document.getElementById('to').value;
+  if(o.status==='searching'){
+    document.getElementById('orderStatus').innerHTML='✅ Заказ #'+String(o.id).slice(0,8)+' создан! Ищем водителя...<br>Откуда: '+o.from_text+'<br>Куда: '+o.to_text+'<br>Цена: '+o.price+' ₸';
+    document.getElementById('cancelBtn').classList.remove('hidden');
+    document.getElementById('driverInfo').classList.add('hidden');
+    clearDriverMarker();
+  }
+  if(o.status==='accepted'){
+    document.getElementById('orderStatus').innerHTML='🚕 Водитель принял! Едет к тебе. Смотри синюю точку на карте.';
+    document.getElementById('cancelBtn').classList.remove('hidden');
+    if(o.driver_id) showDriverInfo(o.driver_id, '');
+  }
+  if(o.status==='finished'){
+    document.getElementById('orderStatus').innerHTML='✅ Поездка завершена. К оплате: '+o.price+' ₸';
+    document.getElementById('cancelBtn').classList.add('hidden');
+    clearDriverMarker();
+    clearMyOrder();
+  }
+  if(o.status==='cancelled'){
+    document.getElementById('orderStatus').innerHTML='❌ Заказ отменён. Можешь создать новый.';
+    document.getElementById('cancelBtn').classList.add('hidden');
+    document.getElementById('driverInfo').classList.add('hidden');
+    clearDriverMarker();
+    clearMyOrder();
+  }
+}
+function subscribePassenger(orderId){
+  sb.channel('order-'+orderId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'id=eq.'+orderId},payload=>{ renderPassengerStatus(payload.new); }).subscribe();
+  if(passengerPollTimer) clearInterval(passengerPollTimer);
+  passengerPollTimer = setInterval(async ()=>{
+    if(!myOrderId) return;
+    let {data} = await sb.from('orders').select('*').eq('id', myOrderId).maybeSingle();
+    if(data && data.status !== lastPassengerStatus){
+      lastPassengerStatus = data.status;
+      renderPassengerStatus(data);
+    }
+  }, 5000);
+}
+async function restorePassengerOrder(){
+  try{
+    let s = localStorage.getItem('taxigo_my_order');
+    if(!s) return;
+    let saved = JSON.parse(s);
+    if(!saved || !saved.id) return;
+    let {data} = await sb.from('orders').select('*').eq('id', saved.id).maybeSingle();
+    if(!data) { clearMyOrder(); return; }
+    if(data.status==='searching' || data.status==='accepted'){
+      myOrderId = data.id; price = data.price || price;
+      if(data.price) { document.getElementById('priceTxt').textContent=data.price+' ₸'; document.getElementById('priceBtn').textContent=data.price+' ₸'; }
+      if(data.passenger_phone) document.getElementById('pPhone').value = data.passenger_phone;
+      lastPassengerStatus = data.status;
+      renderPassengerStatus(data);
+      subscribePassenger(data.id);
+    } else {
+      renderPassengerStatus(data);
+    }
+  }catch(e){}
+}
+async function createOrder(){
+  let phone=normPhone(document.getElementById('pPhone').value.trim());
+  if(!phone) return alert('Введи номер');
+  if(myOrderId) return alert('У тебя уже есть активный заказ, он ниже. Не создавай второй, жди водителя или нажми Отменить.');
+  let {data: existing} = await sb.from('orders').select('*').eq('passenger_phone', phone).in('status', ['searching','accepted']).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(existing){
+    saveMyOrder(existing.id, existing.price);
+    lastPassengerStatus = existing.status;
+    renderPassengerStatus(existing);
+    subscribePassenger(existing.id);
+    return alert('У тебя уже есть активный заказ с номером '+phone+' от '+fmtDate(existing.created_at)+'. Я показал его ниже, новый не создавал.');
+  }
+  if(!toLat && !document.getElementById('toSel').value && !document.getElementById('toCitySel').value) return alert('Выбери КУДА ехать: село, город или ткни на карту');
+  if(!price) upd(1.8,'Шемонаиха');
+  let {data,error} = await sb.from('orders').insert([{passenger_phone:phone, from_text:document.getElementById('from').value, to_text:document.getElementById('to').value, from_lat:fromLat, from_lng:fromLng, to_lat:toLat||fromLat, to_lng:toLng||fromLng, distance_km:kmVal, price:price, type: kmVal>25?'intercity':'city', status:'searching'}]).select().single();
+  if(error) return alert('Ошибка: '+error.message);
+  saveMyOrder(data.id, data.price); lastPassengerStatus='searching'; renderPassengerStatus(data); subscribePassenger(data.id);
+}
+async function cancelOrder(){
+  if(!myOrderId) return;
+  if(!confirm('Отменить заказ? Если водитель не едет, заказ сразу уйдёт другим водителям.')) return;
+  await sb.from('orders').update({status:'cancelled'}).eq('id',myOrderId);
+  document.getElementById('orderStatus').innerHTML='❌ Заказ отменён тобой. Можешь создать новый.';
+  document.getElementById('cancelBtn').classList.add('hidden');
+  document.getElementById('driverInfo').classList.add('hidden'); clearDriverMarker(); clearMyOrder();
+}
+function updateSummary(){ let name=document.getElementById('dName').value.trim(); let phone=document.getElementById('dPhone').value.trim(); let car=document.getElementById('dCar').value.trim(); let carNum=document.getElementById('dCarNum').value.trim(); if(name) document.getElementById('sName').textContent=name; if(phone) document.getElementById('sPhone').textContent=phone; if(car) document.getElementById('sCar').textContent=car; if(carNum) document.getElementById('sCarNum').textContent=carNum; let photo=document.getElementById('sPhoto'), empty=document.getElementById('sPhotoEmpty'); if(driverPhoto){ photo.src=driverPhoto; photo.classList.remove('hidden'); empty.classList.add('hidden'); } else { photo.removeAttribute('src'); photo.classList.add('hidden'); empty.classList.remove('hidden'); } }
+function toggleEdit(){ document.getElementById('driverEditWrap').classList.toggle('hidden'); if(!document.getElementById('driverEditWrap').classList.contains('hidden')){ document.getElementById('passWrap').classList.add('hidden'); } }
+function togglePass(){ document.getElementById('passWrap').classList.toggle('hidden'); }
+async function changeDriverPass(){ if(!myDriverId) return alert('Сначала войди'); let oldP = document.getElementById('oldPass').value.trim(); let newP = document.getElementById('newPass').value.trim(); let newP2 = document.getElementById('newPass2').value.trim(); if(!oldP || !newP || !newP2) return alert('Заполни все 3 поля'); if(newP.length < 4) return alert('Новый пароль должен быть от 4 символов'); if(newP !== newP2) return alert('Новые пароли не совпадают'); let {data: drv} = await sb.from('drivers').select('password').eq('id', myDriverId).single(); if(!drv || drv.password !== oldP) return alert('Старый пароль неверный'); let {error} = await sb.from('drivers').update({password: newP}).eq('id', myDriverId); if(error) return alert('Ошибка: ' + error.message); document.getElementById('oldPass').value=''; document.getElementById('newPass').value=''; document.getElementById('newPass2').value=''; document.getElementById('passWrap').classList.add('hidden'); alert('Пароль сменён ✅ Теперь заходи только с новым паролем'); }
+function showLogin(){ document.getElementById('driverLoginBox').classList.remove('hidden'); document.getElementById('driverProfileBox').classList.add('hidden'); document.getElementById('driverRegBox').classList.add('hidden'); }
+function showProfile(){ document.getElementById('driverLoginBox').classList.add('hidden'); document.getElementById('driverProfileBox').classList.remove('hidden'); document.getElementById('driverRegBox').classList.add('hidden'); }
+function backToLogin(){ showLogin(); }
+function startDriverPolling(){
+  if(!myDriverId || !isOnline) return;
+  document.getElementById('driverOrders').textContent='🟢 Ты на линии. Проверяю заказы...';
+  checkOrders();
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer=setInterval(checkOrders, 5000);
+}
+async function driverLogin(){ let phone=normPhone(document.getElementById('loginPhone').value.trim()); if(!phone) return alert('Введи номер телефона'); let pass = document.getElementById('loginPass').value.trim(); if(!pass) return alert('Введи пароль'); let {data, error} = await sb.from('drivers').select('*').eq('phone', phone).maybeSingle(); if(error) return alert('Ошибка входа: '+error.message); if(data){ if(data.status==='blocked') return alert('Твой профиль заблокирован админом. Позвони админу.'); if(data.password && data.password !== pass) return alert('Неверный пароль'); if(!data.password){ await sb.from('drivers').update({password: pass}).eq('id', data.id); data.password = pass; } myDriverId=data.id; myDriverPhone=normPhone(data.phone||phone); driverPhoto = data.photo || loadPhotoLocal() || driverPhoto; if(driverPhoto) savePhotoLocal(driverPhoto); localStorage.setItem('taxigo_driver', JSON.stringify({...data, phone: normPhone(data.phone), photo:driverPhoto})); fillDriverForm({...data, phone: normPhone(data.phone), photo:driverPhoto}); showProfile(); setOnlineUI(false); updateSummary(); updateAdminVisibility(); document.getElementById('driverEditWrap').classList.add('hidden'); let hasValid = await checkAcceptedStillValid(); if(!hasValid){ let {data: acc} = await sb.from('orders').select('*').eq('driver_id',myDriverId).eq('status','accepted').order('created_at',{ascending:false}).limit(1).maybeSingle(); if(acc){ saveAccepted(acc); renderAcceptedOrder(acc); } else { document.getElementById('driverOrders').textContent='Привет, '+(data.name||'')+'! Нажми «На линии», чтобы получать заказы.'; } } } else { pendingPhone=phone; pendingPass=pass; document.getElementById('regPhoneTxt').textContent=phone; document.getElementById('driverLoginBox').classList.add('hidden'); document.getElementById('driverRegBox').classList.remove('hidden'); document.getElementById('driverProfileBox').classList.add('hidden'); } }
+function fillDriverForm(d){ document.getElementById('dPhone').value=normPhone(d.phone||''); document.getElementById('dName').value=d.name||''; myDriverPhone=normPhone(d.phone||myDriverPhone||''); let {carClean, numClean} = cleanCarAndNum(d); document.getElementById('dCar').value=carClean; document.getElementById('dCarNum').value= numClean==='не указан' ? '' : numClean; document.getElementById('dBal').textContent=(d.balance||0)+' ₸'; document.getElementById('dHello').textContent=d.name ? '• '+d.name : ''; if(d.photo){ driverPhoto=d.photo; savePhotoLocal(driverPhoto); } else if(!driverPhoto){ driverPhoto=loadPhotoLocal(); } updateSummary(); updateAdminVisibility(); }
+async function registerNewDriver(){ let name=document.getElementById('rName').value.trim(); if(!name) return alert('Введи имя'); let car=document.getElementById('rCar').value.trim(); let carNum=document.getElementById('rCarNum').value.trim(); if(!carNum) return alert('Введи гос. номер'); let pass=document.getElementById('rPass').value.trim(); if(!pass && pendingPass) pass = pendingPass; if(!pass) return alert('Придумай пароль'); if(pass.length < 4) return alert('Пароль должен быть от 4 символов'); let payload={phone:normPhone(pendingPhone), name, car, car_number:carNum, car_num:carNum, password:pass, status:'offline', lat:50.629, lng:81.904}; if(driverPhoto) payload.photo=driverPhoto; let {data,error} = await sb.from('drivers').upsert([payload], {onConflict:'phone'}).select().single(); if(error){ if(String(error.message).includes('column')){ let p2={phone:normPhone(pendingPhone), name, car:car+' | Гос: '+carNum, status:'offline', lat:50.629, lng:81.904}; let r2=await sb.from('drivers').upsert([p2], {onConflict:'phone'}).select().single(); if(r2.error) return alert('Ошибка: '+r2.error.message); data=r2.data; } else return alert(error.message); } myDriverId=data.id; myDriverPhone=normPhone(data.phone||pendingPhone); if(driverPhoto) savePhotoLocal(driverPhoto); localStorage.setItem('taxigo_driver', JSON.stringify({...data, phone:normPhone(data.phone), car_number:carNum, photo:driverPhoto})); fillDriverForm({...data, phone:normPhone(data.phone), car_number:carNum, photo:driverPhoto}); showProfile(); setOnlineUI(false); updateSummary(); updateAdminVisibility(); document.getElementById('driverEditWrap').classList.add('hidden'); alert('Профиль создан! Теперь жми «На линии»'); }
+async function registerDriver(){ if(!myDriverId) return alert('Сначала войди по номеру'); let name=document.getElementById('dName').value.trim(); if(!name) return alert('Введи имя'); let car=document.getElementById('dCar').value.trim(); let carNum=document.getElementById('dCarNum').value.trim(); if(!carNum) return alert('Введи гос. номер'); let phone=normPhone(document.getElementById('dPhone').value.trim()); let payload={phone, name, car, car_number:carNum, car_num:carNum}; if(driverPhoto){ payload.photo=driverPhoto; savePhotoLocal(driverPhoto); } let {data,error} = await sb.from('drivers').update(payload).eq('id',myDriverId).select().single(); if(error){ if(String(error.message).includes('column')){ let p2={name, car:car+' | Гос: '+carNum}; let r2=await sb.from('drivers').update(p2).eq('id',myDriverId).select().single(); if(r2.error) return alert('Ошибка: '+r2.error.message); data=r2.data; } else return alert(error.message); } if(driverPhoto) savePhotoLocal(driverPhoto); localStorage.setItem('taxigo_driver', JSON.stringify({...data, phone:normPhone(data.phone), car_number:carNum, photo:driverPhoto})); updateSummary(); document.getElementById('driverEditWrap').classList.add('hidden'); alert('Профиль сохранён ✅, фото теперь не слетает'); }
+function setOnlineUI(online){ isOnline=online; let btn=document.getElementById('onlineBtn'); if(online){ btn.className='btn btn-online'; btn.innerText='🟢 На линии'; } else { btn.className='btn btn-offline'; btn.innerText='🔴 Не активен'; } localStorage.setItem('taxigo_online', online?'1':'0'); }
+async function toggleOnline(){
+  if(!myDriverId) return alert('Сначала войди по номеру');
+  if(acceptedOrderId && !isOnline){ alert('У тебя уже есть принятый заказ, сначала заверши его кнопкой «ДОЕХАЛИ»'); renderAcceptedOrder(acceptedOrderData); return; }
+  if(!isOnline){ await sb.from('drivers').update({status:'online'}).eq('id',myDriverId); setOnlineUI(true); startDriverLocation(); startDriverPolling(); }
+  else { await releaseMyOrder(); await sb.from('drivers').update({status:'offline'}).eq('id',myDriverId); setOnlineUI(false); stopDriverLocation(); if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } document.getElementById('driverOrders').textContent='🔴 Ты не активен. Заказы не приходят. Нажми «На линии», чтобы снова получать заказы.'; }
+}
+async function logoutDriver(){ if(!confirm('Выйти из профиля водителя?')) return; if(myDriverId){ try{ await releaseMyOrder(); await sb.from('drivers').update({status:'offline'}).eq('id',myDriverId); }catch(e){} } if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } isOnline=false; myDriverId=null; myDriverPhone=''; pendingPhone=''; pendingPass=''; clearAccepted(); stopDriverLocation(); localStorage.removeItem('taxigo_driver'); localStorage.removeItem('taxigo_online'); document.getElementById('loginPhone').value=''; document.getElementById('loginPass').value=''; document.getElementById('dPhone').value=''; document.getElementById('dName').value=''; document.getElementById('dCar').value=''; document.getElementById('dCarNum').value=''; document.getElementById('dBal').textContent='0 ₸'; document.getElementById('rName').value=''; document.getElementById('rCar').value=''; document.getElementById('rCarNum').value=''; document.getElementById('rPass').value=''; let p2=document.getElementById('dPhotoPreview2'); if(p2){p2.src='';p2.classList.add('hidden');} setOnlineUI(false); updateAdminVisibility(); showLogin(); document.getElementById('driverOrders').textContent='Ты вышел. Введи номер, чтобы войти.'; }
+function renderOrder(o){ if(acceptedOrderId || acceptingNow) return; document.getElementById('driverOrders').innerHTML=`<div class="card" style="margin:0"><b>ЗАБРАТЬ:</b> <span class="big">${o.from_text}</span><br><b>ОТВЕЗТИ:</b> <span class="big">${o.to_text}</span><br><br>${o.distance_km} км • ${o.price} ₸ • Вам: ${Math.round(o.price*0.9)} ₸<br>Тел: ${o.passenger_phone}<br><button class="btn" onclick="acceptOrder('${o.id}')">Принять за 15 сек</button></div>`; }
+function renderAcceptedOrder(o){ if(!o) return; document.getElementById('driverOrders').innerHTML = `<div class="card" style="margin:0; background:#e8ffe8"><b style="font-size:18px">🚕 ЗАКАЗ ПРИНЯТ!</b><br><br><b>ЗАБРАТЬ ОТСЮДА:</b><br><span class="big">${o.from_text}</span><br><br><b>ОТВЕЗТИ СЮДА:</b><br><span class="big">${o.to_text}</span><br><br><b>Клиент:</b> ${o.passenger_phone}<br><b>Цена:</b> ${o.price} ₸ • Тебе: ${Math.round(o.price*0.9)} ₸<br><br><a href="tel:${o.passenger_phone}" style="display:block;background:#111;color:#FFD500;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📞 ПОЗВОНИТЬ КЛИЕНТУ</a><a href="https://2gis.kz/directions?from=${o.from_lat},${o.from_lng}&to=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#22c55e;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">🗺 ПОСТРОИТЬ МАРШРУТ В 2ГИС</a><a href="https://www.google.com/maps/dir/?api=1&origin=${o.from_lat},${o.from_lng}&destination=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#4285F4;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📍 МАРШРУТ В GOOGLE MAPS</a><button class="btn" onclick="finishOrder('${o.id}', ${o.price})">✅ ДОЕХАЛИ • ЗАВЕРШИТЬ</button></div>`; }
+async function checkOrders(){ if(!isOnline) return; if(acceptedOrderId || acceptingNow){ if(acceptedOrderData) renderAcceptedOrder(acceptedOrderData); return; } let localAcc = loadAcceptedLocal(); if(localAcc && localAcc.driver_id===myDriverId){ let valid = await checkAcceptedStillValid(); if(valid) return; } let {data,error} = await sb.from('orders').select('*').eq('status','searching').order('created_at',{ascending:false}).limit(5); if(error) return; if(!data || data.length===0){ document.getElementById('driverOrders').textContent='Нет заказов в поиске. Жди, заказ появится здесь сам.'; return; } renderOrder(data[0]); }
+async function acceptOrder(orderId){
+  if(!myDriverId) return alert('Сначала войди как водитель');
+  if(acceptingNow) return; acceptingNow=true;
+  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+  document.getElementById('driverOrders').innerHTML='<div class="card" style="margin:0">⏳ Принимаю заказ...</div>';
+  let localInfo = getCurrentDriverNamePhone();
+  let {data: me} = await sb.from('drivers').select('name,phone,car,car_number,car_num').eq('id',myDriverId).maybeSingle();
+  let drvName = (me && me.name && me.name!=='Водитель' && me.name!=='Без имени' ? me.name.trim() : '') || localInfo.name || 'Водитель';
+  let drvPhone = normPhone((me && me.phone ? me.phone : '') || localInfo.phone || '');
+  let updPayload = {status:'accepted', driver_id:myDriverId, driver_name: drvName, driver_phone: drvPhone};
+  let {data,error} = await sb.from('orders').update(updPayload).eq('id',orderId).eq('status','searching').select().single();
+  acceptingNow=false;
+  if(error || !data){
+    if(error && String(error.message).includes('column')){
+      let r2 = await sb.from('orders').update({status:'accepted', driver_id:myDriverId}).eq('id',orderId).eq('status','searching').select().single();
+      if(r2.data){ saveAccepted(r2.data); renderAcceptedOrder(r2.data); return; }
+    }
+    let {data: mine} = await sb.from('orders').select('*').eq('id',orderId).eq('driver_id',myDriverId).eq('status','accepted').maybeSingle();
+    if(mine){ saveAccepted(mine); renderAcceptedOrder(mine); return; }
+    alert('Этот заказ уже взял другой водитель'); await checkOrders(); return;
+  }
+  saveAccepted(data); renderAcceptedOrder(data);
+}
+async function finishOrder(orderId, priceVal){ await sb.from('orders').update({status:'finished'}).eq('id',orderId).eq('driver_id',myDriverId); let earn = Math.round(priceVal*0.9); let {data: drv} = await sb.from('drivers').select('balance').eq('id',myDriverId).single(); let newBal = (drv?.balance||0) + earn; await sb.from('drivers').update({balance:newBal}).eq('id',myDriverId); document.getElementById('dBal').textContent = newBal+' ₸'; alert('Поездка завершена! Тебе +'+earn+' ₸. Возьми с клиента '+priceVal+' ₸ наличными.'); clearAccepted(); document.getElementById('driverOrders').textContent='Ждём следующий заказ...'; if(isOnline){ await checkOrders(); if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(checkOrders, 5000); } }
+
+async function loadAdminDrivers(){
+  if(!isAdminDriver()) return;
+  let {data} = await sb.from('drivers').select('*').order('created_at',{ascending:false});
+  let el = document.getElementById('adminDrivers');
+  if(!data || !data.length){ el.innerHTML='Нет водителей'; return; }
+  el.innerHTML = data.map(d=>{
+    let {carClean, numClean} = cleanCarAndNum(d);
+    let isBlocked = d.status==='blocked';
+    let st = isBlocked ? '<span class="badge badge-blocked">⛔ ЗАБЛОКИРОВАН</span>' : d.status==='online' ? '<span class="badge badge-online">🟢 НА ЛИНИИ</span>' : '<span class="badge badge-offline">🔴 НЕ АКТИВЕН</span>';
+    return `<div class="admin-driver ${isBlocked?'blocked':''}">
+      <div style="display:flex;gap:8px;align-items:center">${d.photo?`<img src="${d.photo}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #FFD500">`:`<div style="width:48px;height:48px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:22px">🚕</div>`}
+      <div style="flex:1"><b>${d.name||'Без имени'}</b> ${st}<br><span style="font-size:13px">📞 ${normPhone(d.phone||'')} • 🚗 ${carClean} • 🔢 ${numClean}</span><br><span style="font-size:13px">💰 Баланс: <b>${d.balance||0} ₸</b></span></div></div>
+      <div class="mini-row"><a href="tel:${d.phone}" style="flex:1;text-align:center;background:#111;color:#FFD500;padding:8px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800">📞 ПОЗВОНИТЬ</a><button class="mini-btn" style="background:#FFD500" onclick="resetDriverPass('${d.id}','${d.name||'водитель'}','${normPhone(d.phone||'')}')">🔑 Пароль → 1234</button></div>
+      <div class="mini-row"><button class="mini-btn" style="background:${isBlocked?'#22c55e;color:#fff':'#e53935;color:#fff'}" onclick="toggleBlockDriver('${d.id}','${d.name||'водитель'}',${isBlocked})">${isBlocked?'✅ РАЗБЛОКИРОВАТЬ':'⛔ ЗАБЛОКИРОВАТЬ'}</button><button class="mini-btn" style="background:#eee" onclick="deleteDriver('${d.id}','${d.name||'водитель'}')">🗑 УДАЛИТЬ</button></div>
+    </div>`;
+  }).join('');
+}
+async function resetDriverPass(id, name, phone){ if(!isAdminDriver()) return alert('Только админ'); if(!confirm('Сбросить пароль водителю '+name+' ('+phone+') на 1234?')) return; let {error} = await sb.from('drivers').update({password:'1234'}).eq('id',id); if(error) return alert('Ошибка: '+error.message); alert('Готово! Скажи водителю: новый временный пароль 1234. Пусть зайдёт и сразу сменит на свой.'); loadAdminDrivers(); }
+async function toggleBlockDriver(id, name, isBlocked){ if(!isAdminDriver()) return alert('Только админ'); if(!confirm((isBlocked?'Разблокировать':'Заблокировать')+' водителя '+name+'?')) return; if(!isBlocked){ await sb.from('orders').update({status:'searching', driver_id: null}).eq('driver_id', id).eq('status','accepted'); } let {error} = await sb.from('drivers').update({status: isBlocked?'offline':'blocked'}).eq('id',id); if(error) return alert('Ошибка: '+error.message); loadAdminDrivers(); loadAdmin(); }
+async function deleteDriver(id, name){
+  if(!isAdminDriver()) return alert('Только админ');
+  let {data: fin} = await sb.from('orders').select('id').eq('driver_id', id).eq('status','finished');
+  let finCount = fin ? fin.length : 0;
+  if(finCount>0){
+    if(!confirm('У водителя '+name+' уже '+finCount+' завершённых поездок. Если удалить, в истории останется имя, но профиль пропадёт. Лучше просто ЗАБЛОКИРОВАТЬ, а не удалять. Всё равно удалить?')) return;
+  } else {
+    if(!confirm('Удалить водителя '+name+' навсегда? Его принятый заказ, если есть, вернётся в поиск.')) return;
+  }
+  let {error: e0} = await sb.from('orders').update({status:'searching', driver_id: null}).eq('driver_id', id).eq('status','accepted');
+  if(e0) return alert('Ошибка возврата принятых заказов в поиск: '+e0.message);
+  let {error} = await sb.from('drivers').delete().eq('id',id);
+  if(error) return alert('Ошибка: '+error.message);
+  alert('Водитель удалён. Имя в завершённых поездках сохранилось.'); loadAdminDrivers(); loadAdmin();
+}
+async function adminCancelOrder(id){ if(!isAdminDriver()) return alert('Только админ'); if(!confirm('Отменить этот заказ?')) return; await sb.from('orders').update({status:'cancelled'}).eq('id',id); loadAdmin(); }
+async function adminReturnToSearch(id){ if(!isAdminDriver()) return alert('Только админ'); if(!confirm('Вернуть этот заказ в поиск? Его увидят другие водители.')) return; await sb.from('orders').update({status:'searching', driver_id: null}).eq('id',id); loadAdmin(); }
+async function adminDeleteOrder(id, fromTxt, toTxt){
+  if(!isAdminDriver()) return alert('Только админ');
+  if(!confirm('Удалить заказ навсегда?\n'+fromTxt+' → '+toTxt+'\nЕго нельзя будет восстановить, из сводки сумма тоже уйдёт.')) return;
+  let {error} = await sb.from('orders').delete().eq('id',id);
+  if(error) return alert('Не удалось удалить: '+error.message+'\nВ Supabase для таблицы orders включи DELETE для anon, иначе кнопка не сработает.');
+  loadAdmin(); loadAdminDrivers();
+}
+async function clearAllOrders(){
+  if(!isAdminDriver()) return alert('Только админ');
+  if(!confirm('Удалить ВСЕ заказы навсегда? История, оборот и твои 10% обнулятся.')) return;
+  if(!confirm('Точно удалить всё? Это не вернуть назад.')) return;
+  let {data} = await sb.from('orders').select('id').limit(100);
+  if(!data || !data.length){ alert('Заказов уже нет'); return; }
+  for(let o of data){ await sb.from('orders').delete().eq('id', o.id); }
+  alert('Все заказы удалены');
+  loadAdmin(); loadAdminDrivers();
+}
+
+sb.channel('admin').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{ if(isAdminDriver()){ loadAdmin(); loadAdminDrivers(); } }).subscribe();
+async function loadAdmin(){
+  if(!isAdminDriver()) return;
+  let {data: drivers} = await sb.from('drivers').select('id,name,phone,car,car_number,car_num,status,balance');
+  let dMap = {}; (drivers||[]).forEach(d=>{ dMap[d.id]=d; });
+  let {data} = await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(30);
+  if(!data || !data.length){ document.getElementById('adminList').innerHTML='Нет заказов'; document.getElementById('adminStats').innerHTML='Нет данных'; return; }
+  let today = new Date().toISOString().slice(0,10);
+  let todayOrders = data.filter(o=>String(o.created_at||'').slice(0,10)===today);
+  let finished = data.filter(o=>o.status==='finished');
+  let totalSum = finished.reduce((s,o)=>s+(o.price||0),0);
+  let mySum = Math.round(totalSum*0.1);
+  let onlineCount = (drivers||[]).filter(d=>d.status==='online').length;
+  document.getElementById('adminStats').innerHTML = `<div class="admin-stat"><div class="admin-stat-box"><b>${todayOrders.length}</b><span>ЗАКАЗОВ СЕГОДНЯ</span></div><div class="admin-stat-box"><b>${totalSum} ₸</b><span>ОБОРОТ ВСЕГО</span></div><div class="admin-stat-box"><b>${mySum} ₸</b><span>ТВОИ 10%</span></div><div class="admin-stat-box"><b>${onlineCount}</b><span>НА ЛИНИИ</span></div></div><div style="font-size:12px;color:#666;margin-top:8px">Всего заказов в списке: ${data.length} • Завершено: ${finished.length} • В поиске: ${data.filter(o=>o.status==='searching').length}</div>`;
+  document.getElementById('adminList').innerHTML = data.map(o=>{
+    let drv = dMap[o.driver_id] || null;
+    let savedName = (o.driver_name && o.driver_name!=='Водитель' && o.driver_name!=='Без имени') ? o.driver_name : '';
+    let savedPhone = normPhone(o.driver_phone||'');
+    let isBroken = o.status==='accepted' && !drv && !savedName && !savedPhone;
+    let showStatus = isBroken ? 'searching' : o.status;
+    let drvTxt;
+    if(drv){ drvTxt = `${drv.name||'Водитель'} • ${normPhone(drv.phone||'')} • ${cleanCarAndNum(drv).carClean}`; }
+    else if(savedName || savedPhone){ drvTxt = `${savedName||'Водитель'} • ${savedPhone||'—'} <span style="color:#666">(профиль удалён, имя сохранено)</span>`; }
+    else if(o.driver_name==='Водитель'){ drvTxt = '<span style="color:#e53935;font-weight:800">⚠️ Имя не сохранилось, в профиле водителя было пустое имя. Исправь имя в drivers и сделай новый заказ.</span>'; }
+    else if(o.status==='finished' || o.status==='cancelled'){ drvTxt = '<span style="color:#e53935;font-weight:800">⚠️ Водитель удалён, история не сохранила имя (старый заказ до исправления)</span>'; }
+    else if(isBroken){ drvTxt = '<span style="color:#e53935;font-weight:800">⚠️ Принят, но водитель пропал — верни в поиск</span>'; }
+    else { drvTxt = '<span style="color:#999">Водитель ещё не взят</span>'; }
+    let drvPhoneForBtn = drv ? drv.phone : (savedPhone || '');
+    return `<div class="admin-order" style="${isBroken?'border-color:#e53935;background:#fff5f5':''}">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${shortTxt(o.from_text)} → ${shortTxt(o.to_text)}</b>${statusBadge(showStatus)}</div>
+      <div style="font-size:13px;margin-top:6px">👤 Клиент: <a href="tel:${o.passenger_phone}">${o.passenger_phone||'—'}</a> • 📏 ${o.distance_km||0} км</div>
+      <div style="font-size:13px">🚕 Водитель: ${drvTxt}</div>
+      <div style="font-size:13px">💰 Цена: <b>${o.price} ₸</b> • Водителю: ${Math.round((o.price||0)*0.9)} ₸ • Тебе: <b>${Math.round((o.price||0)*0.1)} ₸</b></div>
+      <div style="font-size:12px;color:#666">🕒 ${fmtDate(o.created_at)} • #${String(o.id).slice(0,8)}</div>
+      ${isBroken ? `<div class="mini-row"><button class="mini-btn" style="background:#FFD500" onclick="adminReturnToSearch('${o.id}')">🔄 ВЕРНУТЬ В ПОИСК</button><button class="mini-btn" style="background:#e53935;color:#fff" onclick="adminCancelOrder('${o.id}')">❌ ОТМЕНИТЬ</button><button class="mini-btn" style="background:#111;color:#fff" onclick="adminDeleteOrder('${o.id}','${String(o.from_text||'').replace(/'/g,'')}','${String(o.to_text||'').replace(/'/g,'')}')">🗑 УДАЛИТЬ</button></div>` : `<div class="mini-row"><a href="tel:${o.passenger_phone}" style="flex:1;text-align:center;background:#111;color:#FFD500;padding:8px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800">📞 КЛИЕНТУ</a>${drvPhoneForBtn?`<a href="tel:${drvPhoneForBtn}" style="flex:1;text-align:center;background:#FFD500;color:#111;padding:8px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800">📞 ВОДИТЕЛЮ</a>`:`<span style="flex:1;text-align:center;background:#eee;color:#999;padding:8px;border-radius:10px;font-size:12px;font-weight:800">НЕТ ВОДИТЕЛЯ</span>`}</div><div class="mini-row"><button class="mini-btn" style="background:#e53935;color:#fff" onclick="adminCancelOrder('${o.id}')">❌ ОТМЕНИТЬ</button><button class="mini-btn" style="background:#111;color:#fff" onclick="adminDeleteOrder('${o.id}','${String(o.from_text||'').replace(/'/g,'')}','${String(o.to_text||'').replace(/'/g,'')}')">🗑 УДАЛИТЬ</button></div>`}
+    </div>`;
+  }).join('');
+}
+updateAdminVisibility();
+restorePassengerOrder();
+let savedDriver = localStorage.getItem('taxigo_driver');
+if(savedDriver){ try{ let d=JSON.parse(savedDriver); myDriverId=d.id; myDriverPhone=normPhone(d.phone||''); document.getElementById('loginPhone').value=normPhone(d.phone||''); if(!driverPhoto) driverPhoto=d.photo||loadPhotoLocal(); fillDriverForm({...d, phone:normPhone(d.phone), photo:driverPhoto}); showProfile(); updateSummary(); updateAdminVisibility(); document.getElementById('driverEditWrap').classList.add('hidden'); checkAcceptedStillValid().then(async (hasValid)=>{ if(!hasValid && localStorage.getItem('taxigo_online')==='1'){ setOnlineUI(true); startDriverLocation(); startDriverPolling(); } else if(!hasValid){ document.getElementById('driverOrders').textContent='Привет, '+(d.name||'')+'! Нажми «На линии», чтобы получать заказы.'; } }); } catch(e){ showLogin(); updateAdminVisibility(); } } else { showLogin(); updateAdminVisibility(); if(driverPhoto) updateSummary(); }
+setOnlineUI(localStorage.getItem('taxigo_online')==='1');
+if(localStorage.getItem('taxigo_online')==='1' && myDriverId && !savedDriver){ startDriverLocation(); startDriverPolling(); }
+setInterval(()=>{ if(acceptedOrderData){ let el=document.getElementById('driverOrders'); if(el && !el.innerHTML.includes('ЗАКАЗ ПРИНЯТ')) renderAcceptedOrder(acceptedOrderData); } }, 3000);
+</script></body></html>
