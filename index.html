@@ -200,10 +200,56 @@ function saveMyOrder(id, orderPrice){ myOrderId=id; try{ localStorage.setItem('t
 function clearMyOrder(){ myOrderId=null; try{ localStorage.removeItem('taxigo_my_order'); }catch(e){} if(passengerPollTimer){ clearInterval(passengerPollTimer); passengerPollTimer=null; } }
 async function releaseMyOrder(){ if(!acceptedOrderId) return; await sb.from('orders').update({status:'searching', driver_id: null}).eq('id', acceptedOrderId).eq('driver_id', myDriverId); clearAccepted(); }
 async function checkAcceptedStillValid(){ let la = loadAcceptedLocal(); if(!la) return false; let {data} = await sb.from('orders').select('*').eq('id', la.id).maybeSingle(); if(!data || data.status !== 'accepted' || data.driver_id !== myDriverId){ clearAccepted(); return false; } saveAccepted(data); renderAcceptedOrder(data); return true; }
+// --- ТАБЛИЦА РАССТОЯНИЙ СЕЛО -> ШЕМОНАИХА ---
+const VILLAGE_KM = {'камышинка':12,'пруггерово':17,'сугатовка':18,'горкуново':23,'кенюхово':23,'верх-уба':43,'верх уба':43,'березовка':5,'волчанка':22,'крюковка':25,'кандыковка':34,'большая речка':41,'межовка':10,'выдриха':20,'зевакино':52,'новая убинка':53,'убинка':55,'коневка':16,'рулиха':18,'рассыпное':20,'михайловка':27,'октябрьское':10,'садовое':16,'луговое':25,'первомайский':50,'ново-ильинка':55,'барашки':55,'красная шемонаиха':6,'белый камень':13,'медведка':20,'половинка':9,'усть-таловка':10,'заречное':21};
+function getFromVillageKm(){
+  let txt = (document.getElementById('from').value||'').toLowerCase();
+  // сначала ищем длинные названия, чтобы "красная шемонаиха" не спутать с "шемонаиха"
+  let keys = Object.keys(VILLAGE_KM).sort((a,b)=>b.length-a.length);
+  for(let k of keys){ if(txt.includes(k)) return {name:k, km:VILLAGE_KM[k]}; }
+  return null;
+}
+function isFromInShemonaikha(){
+  let txt = (document.getElementById('from').value||'').toLowerCase();
+  if(getFromVillageKm()) return false;
+  if(txt.includes('шемонаиха')) return true;
+  // если точка на карте близко к центру Шемонаихи (50.629, 81.904) - значит по городу
+  try{ let d = Math.sqrt(Math.pow(fromLat-50.629,2)+Math.pow(fromLng-81.904,2))*111; if(d<4) return true; }catch(e){}
+  return false;
+}
 function calc(km){ return km>25 ? Math.round((1000+km*180)/10)*10 : Math.round(Math.max(500,150+km*120)/10)*10; }
-function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= km>25?'Межгород • '+label:'По Шемонаихе'; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
-function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let citySel=document.getElementById('toCitySel'); if(citySel) citySel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; upd(+d,n); }
-function setCity(){ let v=document.getElementById('toCitySel').value; if(!v) return; let sel=document.getElementById('toSel'); if(sel) sel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; upd(+d,n); }
+function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= label; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
+function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let citySel=document.getElementById('toCitySel'); if(citySel) citySel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(fromV){ upd(fromV.km+ +d, fromV.name+' -> '+n+' (через Шемонаиху)'); } else { upd(+d,n); } }
+function setCity(){
+  let v=document.getElementById('toCitySel').value; if(!v) return;
+  let sel=document.getElementById('toSel'); if(sel) sel.value='';
+  toLat=null; toLng=null;
+  let [d,n]=v.split('|'); d=+d;
+  document.getElementById('to').value=n;
+  let fromV=getFromVillageKm();
+  if(n.includes('Шемонаиха')){
+    // КУДА = г. Шемонаиха
+    if(fromV){
+      // из села в Шемонаиху - берём расстояние села из таблицы, НЕ 2 км
+      upd(fromV.km, fromV.name+' -> г. Шемонаиха');
+    } else if(isFromInShemonaikha()){
+      // внутри города - только тогда по городу
+      upd(2,'По Шемонаихе');
+    } else {
+      // точка на карте вне села - считаем по карте до центра Шемонаихи, минимум 2 км
+      let mapKm = 2;
+      try{ if(window.map && fromLat) mapKm = Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){}
+      upd(Math.round(mapKm*10)/10,'г. Шемонаиха');
+    }
+  } else {
+    // КУДА = Усть-Каменогорск / Семей
+    if(fromV){
+      upd(d+fromV.km, fromV.name+' -> '+n);
+    } else {
+      upd(d,n);
+    }
+  }
+}
 function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ loadAdmin(); loadAdminDrivers(); } }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 async function installApp(e){ if(e) e.stopPropagation(); if(window.matchMedia('(display-mode: standalone)').matches){alert('Уже установлено');return} if(deferredPrompt){deferredPrompt.prompt(); let r=await deferredPrompt.userChoice; deferredPrompt=null; return} if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('На Айфоне: Поделиться → На экран «Домой» → Добавить')} else {alert('Нажми три точки ⋮ → Добавить на главный экран')} }
@@ -250,7 +296,7 @@ async function applyFrom(lat,lng,label){
   document.getElementById('mapHint').textContent='✅ Ты на карте! Теперь выбери КУДА ехать сверху или ткни на карту';
   document.getElementById('hereBtn').textContent='✅ ТЫ ЗДЕСЬ, точка поставлена';
   setTimeout(()=>{ document.getElementById('hereBtn').textContent='📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА'; },3000);
-  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; upd(Math.max(0.5,d),'Шемонаиха'); }
+  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; upd(Math.max(0.5,d),'По карте'); }
   let needAddress = label.includes('Моё местоположение') || label.includes('Твоё местоположение') || label.includes('Центр карты') || label.includes('местоположение');
   if(needAddress){
     document.getElementById('from').value='Определяю адрес...';
@@ -264,7 +310,7 @@ async function applyFrom(lat,lng,label){
   }
 }
 async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
-map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; upd(Math.max(0.5,d),'Шемонаиха'); });
+map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; upd(Math.max(0.5,d),'По карте'); });
 sb.from('orders').select('id').limit(1).then(({error})=>{ document.getElementById('conn').textContent = error ? '❌ Ошибка: '+error.message : '✅ Сервер подключён'; });
 
 // --- ВОДИТЕЛЬ НА КАРТЕ У КЛИЕНТА ---
