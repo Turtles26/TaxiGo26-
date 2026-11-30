@@ -62,7 +62,7 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
     <div class="lbl lbl-big">🏁 КУДА ЕХАТЬ:</div>
     <input id="to" value="Выбери из списка или ткни на карту">
     <select id="toSel" onchange="setInter()"><option value="">— Выбери населенный пункт —</option><optgroup label="Вавилонский округ"><option value="12|с. Камышинка">с. Камышинка, 12 км</option><option value="17|с. Пруггерово">с. Пруггерово, 17 км</option><option value="18|с. Сугатовка">с. Сугатовка, 18 км</option><option value="23|с. Горкуново">с. Горкуново, 23 км</option><option value="23|с. Кенюхово">с. Кенюхово, 23 км</option></optgroup><optgroup label="Верх-Убинский округ"><option value="43|с. Верх-Уба">с. Верх-Уба, 43 км</option></optgroup><optgroup label="Волчанский округ"><option value="17|с. Березовка">с. Березовка, 17 км</option><option value="22|с. Волчанка">с. Волчанка, 22 км</option><option value="25|с. Крюковка">с. Крюковка, 25 км</option><option value="34|с. Кандыковка">с. Кандыковка, 34 км</option><option value="41|с. Большая речка">с. Большая речка, 41 км</option></optgroup><optgroup label="Выдрихинский округ"><option value="10|с. Межовка">с. Межовка, 10 км</option><option value="20|с. Выдриха">с. Выдриха, 20 км</option></optgroup><optgroup label="Зевакинский округ"><option value="52|с. Зевакино">с. Зевакино, 52 км</option><option value="53|с. Новая Убинка">с. Новая Убинка, 53 км</option><option value="55|с. Убинка">с. Убинка, 55 км</option></optgroup><optgroup label="Каменевский округ"><option value="16|с. Коневка">с. Коневка, 16 км</option><option value="18|с. Рулиха">с. Рулиха, 18 км</option><option value="20|с. Рассыпное">с. Рассыпное, 20 км</option><option value="23|ст. Рулиха">ст. Рулиха, 23 км</option><option value="27|с. Михайловка">с. Михайловка, 27 км</option></optgroup><optgroup label="Октябрьский округ"><option value="10|с. Октябрьское">с. Октябрьское, 10 км</option><option value="16|с. Садовое">с. Садовое, 16 км</option><option value="25|с. Луговое">с. Луговое, 25 км</option></optgroup><optgroup label="Первомайская п.а."><option value="50|п. Первомайский">п. Первомайский, 50 км</option><option value="55|с. Ново-Ильинка">с. Ново-Ильинка, 55 км</option><option value="55|с. Барашки">с. Барашки, 55 км</option></optgroup><optgroup label="Разинский округ"><option value="6|с. Красная Шемонаиха">с. Красная Шемонаиха, 6 км</option><option value="13|с. Белый Камень">с. Белый Камень, 13 км</option><option value="20|с. Медведка">с. Медведка, 20 км</option></optgroup><optgroup label="Усть-Таловская п.а."><option value="5|с. Березовка">с. Березовка, 5 км</option><option value="9|с. Половинка">с. Половинка, 9 км</option><option value="10|п. Усть-Таловка">п. Усть-Таловка, 10 км</option><option value="21|с. Заречное">с. Заречное, 21 км</option></optgroup></select>
-    <select id="toCitySel" onchange="setCity()"><option value="">— Выбери город —</option><option value="2|г. Шемонаиха">г. Шемонаиха, по городу</option><option value="105|г. Усть-Каменогорск">г. Усть-Каменогорск, 105 км</option><option value="130|г. Семей">г. Семей, 130 км</option></select>
+    <select id="toCitySel" onchange="setCity()"><option value="">— Выбери город —</option><option value="2|г. Шемонаиха">г. Шемонаиха</option><option value="105|г. Усть-Каменогорск">г. Усть-Каменогорск, 105 км</option><option value="130|г. Семей">г. Семей, 130 км</option></select>
     <div class="row"><span>Расстояние</span><b id="km">—</b></div>
     <div class="row"><span>Тип</span><b id="type">Выбери куда ехать</b></div>
     <div class="row"><span>Цена</span><b id="priceTxt">—</b></div>
@@ -200,22 +200,19 @@ function saveMyOrder(id, orderPrice){ myOrderId=id; try{ localStorage.setItem('t
 function clearMyOrder(){ myOrderId=null; try{ localStorage.removeItem('taxigo_my_order'); }catch(e){} if(passengerPollTimer){ clearInterval(passengerPollTimer); passengerPollTimer=null; } }
 async function releaseMyOrder(){ if(!acceptedOrderId) return; await sb.from('orders').update({status:'searching', driver_id: null}).eq('id', acceptedOrderId).eq('driver_id', myDriverId); clearAccepted(); }
 async function checkAcceptedStillValid(){ let la = loadAcceptedLocal(); if(!la) return false; let {data} = await sb.from('orders').select('*').eq('id', la.id).maybeSingle(); if(!data || data.status !== 'accepted' || data.driver_id !== myDriverId){ clearAccepted(); return false; } saveAccepted(data); renderAcceptedOrder(data); return true; }
-// --- ТАБЛИЦА РАССТОЯНИЙ СЕЛО -> ШЕМОНАИХА ---
 const VILLAGE_KM = {'камышинка':12,'пруггерово':17,'сугатовка':18,'горкуново':23,'кенюхово':23,'верх-уба':43,'верх уба':43,'березовка':5,'волчанка':22,'крюковка':25,'кандыковка':34,'большая речка':41,'межовка':10,'выдриха':20,'зевакино':52,'новая убинка':53,'убинка':55,'коневка':16,'рулиха':18,'рассыпное':20,'михайловка':27,'октябрьское':10,'садовое':16,'луговое':25,'первомайский':50,'ново-ильинка':55,'барашки':55,'красная шемонаиха':6,'белый камень':13,'медведка':20,'половинка':9,'усть-таловка':10,'заречное':21};
 function getFromVillageKm(){
   let txt = (document.getElementById('from').value||'').toLowerCase();
-  // сначала ищем длинные названия, чтобы "красная шемонаиха" не спутать с "шемонаиха"
   let keys = Object.keys(VILLAGE_KM).sort((a,b)=>b.length-a.length);
   for(let k of keys){ if(txt.includes(k)) return {name:k, km:VILLAGE_KM[k]}; }
   return null;
 }
+function isPointInShemonaikha(lat,lng){ try{ let d = Math.sqrt(Math.pow(lat-50.629,2)+Math.pow(lng-81.904,2))*111; return d<4; }catch(e){ return false; } }
 function isFromInShemonaikha(){
   let txt = (document.getElementById('from').value||'').toLowerCase();
   if(getFromVillageKm()) return false;
   if(txt.includes('шемонаиха')) return true;
-  // если точка на карте близко к центру Шемонаихи (50.629, 81.904) - значит по городу
-  try{ let d = Math.sqrt(Math.pow(fromLat-50.629,2)+Math.pow(fromLng-81.904,2))*111; if(d<4) return true; }catch(e){}
-  return false;
+  return isPointInShemonaikha(fromLat,fromLng);
 }
 function calc(km){ return km>25 ? Math.round((1000+km*180)/10)*10 : Math.round(Math.max(500,150+km*120)/10)*10; }
 function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= label; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
@@ -228,21 +225,16 @@ function setCity(){
   document.getElementById('to').value=n;
   let fromV=getFromVillageKm();
   if(n.includes('Шемонаиха')){
-    // КУДА = г. Шемонаиха
     if(fromV){
-      // из села в Шемонаиху - берём расстояние села из таблицы, НЕ 2 км
       upd(fromV.km, fromV.name+' -> г. Шемонаиха');
     } else if(isFromInShemonaikha()){
-      // внутри города - только тогда по городу
-      upd(2,'По Шемонаихе');
+      upd(2,'По городу Шемонаиха');
     } else {
-      // точка на карте вне села - считаем по карте до центра Шемонаихи, минимум 2 км
       let mapKm = 2;
       try{ if(window.map && fromLat) mapKm = Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){}
       upd(Math.round(mapKm*10)/10,'г. Шемонаиха');
     }
   } else {
-    // КУДА = Усть-Каменогорск / Семей
     if(fromV){
       upd(d+fromV.km, fromV.name+' -> '+n);
     } else {
@@ -296,7 +288,7 @@ async function applyFrom(lat,lng,label){
   document.getElementById('mapHint').textContent='✅ Ты на карте! Теперь выбери КУДА ехать сверху или ткни на карту';
   document.getElementById('hereBtn').textContent='✅ ТЫ ЗДЕСЬ, точка поставлена';
   setTimeout(()=>{ document.getElementById('hereBtn').textContent='📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА'; },3000);
-  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; upd(Math.max(0.5,d),'По карте'); }
+  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); }
   let needAddress = label.includes('Моё местоположение') || label.includes('Твоё местоположение') || label.includes('Центр карты') || label.includes('местоположение');
   if(needAddress){
     document.getElementById('from').value='Определяю адрес...';
@@ -310,10 +302,8 @@ async function applyFrom(lat,lng,label){
   }
 }
 async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
-map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; upd(Math.max(0.5,d),'По карте'); });
+map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); });
 sb.from('orders').select('id').limit(1).then(({error})=>{ document.getElementById('conn').textContent = error ? '❌ Ошибка: '+error.message : '✅ Сервер подключён'; });
-
-// --- ВОДИТЕЛЬ НА КАРТЕ У КЛИЕНТА ---
 function clearDriverMarker(){ if(driverMarker){ driverMarker.remove(); driverMarker=null; } if(driverWatchTimer){ clearInterval(driverWatchTimer); driverWatchTimer=null; } lastDriverPos=null; }
 function startWatchDriver(driverId){
   if(!driverId) return;
@@ -335,8 +325,6 @@ function startWatchDriver(driverId){
   tick();
   driverWatchTimer = setInterval(tick, 10000);
 }
-
-// --- ВОДИТЕЛЬ ОТПРАВЛЯЕТ СВОЮ ТОЧКУ ---
 function startDriverLocation(){
   if(driverLocTimer) clearInterval(driverLocTimer);
   async function send(){
@@ -350,10 +338,7 @@ function startDriverLocation(){
   driverLocTimer = setInterval(send, 10000);
 }
 function stopDriverLocation(){ if(driverLocTimer){ clearInterval(driverLocTimer); driverLocTimer=null; } }
-
 async function showDriverInfo(driverId, phone){ if(!driverId) return; let {data: drv} = await sb.from('drivers').select('*').eq('id',driverId).single(); if(!drv) return; let {carClean, numClean} = cleanCarAndNum(drv); let photo = drv.photo || loadPhotoLocal(); let photoHtml = photo ? `<img class="driver-photo" src="${photo}">` : `<div class="driver-photo-empty">🚕</div>`; document.getElementById('driverInfo').classList.remove('hidden'); document.getElementById('driverInfo').innerHTML = `<div class="driver-card">${photoHtml}<div style="flex:1;min-width:0"><b style="font-size:17px">${drv.name||'Водитель'}</b><br><span style="font-size:14px">🚗 ${carClean}</span><br><span style="font-size:14px;font-weight:800">🔢 Гос: ${numClean}</span><br><span style="font-size:13px;color:#666">📱 ${drv.phone||phone||''}</span></div></div><a href="tel:${drv.phone}" style="display:block;background:#111;color:#FFD500;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:800;margin-top:10px">📞 ПОЗВОНИТЬ ВОДИТЕЛЮ</a><div style="font-size:12px;color:#666;text-align:center;margin-top:8px">Синяя точка на карте — это водитель. Если она стоит на месте, жми «Отменить заказ».</div>`; startWatchDriver(driverId); }
-
-// --- ПАССАЖИР: СТАТУС ЗАКАЗА, НЕ ТЕРЯЕТСЯ ПОСЛЕ ОБНОВЛЕНИЯ ---
 function renderPassengerStatus(o){
   if(!o) return;
   document.getElementById('orderStatus').classList.remove('hidden');
@@ -429,7 +414,7 @@ async function createOrder(){
     return alert('У тебя уже есть активный заказ с номером '+phone+' от '+fmtDate(existing.created_at)+'. Я показал его ниже, новый не создавал.');
   }
   if(!toLat && !document.getElementById('toSel').value && !document.getElementById('toCitySel').value) return alert('Выбери КУДА ехать: село, город или ткни на карту');
-  if(!price) upd(1.8,'Шемонаиха');
+  if(!price) upd(1.8,'По городу Шемонаиха');
   let {data,error} = await sb.from('orders').insert([{passenger_phone:phone, from_text:document.getElementById('from').value, to_text:document.getElementById('to').value, from_lat:fromLat, from_lng:fromLng, to_lat:toLat||fromLat, to_lng:toLng||fromLng, distance_km:kmVal, price:price, type: kmVal>25?'intercity':'city', status:'searching'}]).select().single();
   if(error) return alert('Ошибка: '+error.message);
   saveMyOrder(data.id, data.price); lastPassengerStatus='searching'; renderPassengerStatus(data); subscribePassenger(data.id);
@@ -495,7 +480,6 @@ async function acceptOrder(orderId){
   saveAccepted(data); renderAcceptedOrder(data);
 }
 async function finishOrder(orderId, priceVal){ await sb.from('orders').update({status:'finished'}).eq('id',orderId).eq('driver_id',myDriverId); let earn = Math.round(priceVal*0.9); let {data: drv} = await sb.from('drivers').select('balance').eq('id',myDriverId).single(); let newBal = (drv?.balance||0) + earn; await sb.from('drivers').update({balance:newBal}).eq('id',myDriverId); document.getElementById('dBal').textContent = newBal+' ₸'; alert('Поездка завершена! Тебе +'+earn+' ₸. Возьми с клиента '+priceVal+' ₸ наличными.'); clearAccepted(); document.getElementById('driverOrders').textContent='Ждём следующий заказ...'; if(isOnline){ await checkOrders(); if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(checkOrders, 5000); } }
-
 async function loadAdminDrivers(){
   if(!isAdminDriver()) return;
   let {data} = await sb.from('drivers').select('*').order('created_at',{ascending:false});
@@ -549,7 +533,6 @@ async function clearAllOrders(){
   alert('Все заказы удалены');
   loadAdmin(); loadAdminDrivers();
 }
-
 sb.channel('admin').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{ if(isAdminDriver()){ loadAdmin(); loadAdminDrivers(); } }).subscribe();
 async function loadAdmin(){
   if(!isAdminDriver()) return;
