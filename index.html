@@ -277,6 +277,25 @@ function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').
 function toggleList(id){ let el=document.getElementById(id); if(!el) return; let wasHidden=el.classList.contains('hidden'); document.getElementById('toSelList').classList.add('hidden'); document.getElementById('toCityList').classList.add('hidden'); if(wasHidden) el.classList.remove('hidden'); }
 function setInterCustom(d,n){ document.getElementById('toSel').value=d+'|'+n; document.getElementById('toCitySel').value=''; document.getElementById('toCityBtn').textContent='🏙 Выбери город ↓'; document.getElementById('toSelBtn').textContent='🏘 '+n+' ↓'; document.getElementById('toSelList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(fromV){ upd(fromV.km+ +d, fromV.name+' -> '+n+' (через Шемонаиху)'); } else { upd(+d,n); } }
 function setCityCustom(d,n){ document.getElementById('toCitySel').value=d+'|'+n; document.getElementById('toSel').value=''; document.getElementById('toSelBtn').textContent='🏘 Выбери село ↓'; document.getElementById('toCityBtn').textContent='🏙 '+n+' ↓'; document.getElementById('toCityList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(n.includes('Шемонаиха')){ if(fromV){ upd(fromV.km, fromV.name+' -> г. Шемонаиха'); } else if(isFromInShemonaikha()){ upd(2,'По городу Шемонаиха'); } else { let mapKm=2; try{ if(window.map && fromLat) mapKm=Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){} upd(Math.round(mapKm*10)/10,'г. Шемонаиха'); } } else { if(fromV){ upd(d+fromV.km, fromV.name+' -> '+n); } else { upd(d,n); } } }
+function recalcAfterFrom(){
+  let cityV = document.getElementById('toCitySel').value;
+  let selV = document.getElementById('toSel').value;
+  if(cityV){
+    let parts = cityV.split('|');
+    setCityCustom(+parts[0], parts.slice(1).join('|'));
+    return;
+  }
+  if(selV){
+    let parts = selV.split('|');
+    setInterCustom(+parts[0], parts.slice(1).join('|'));
+    return;
+  }
+  if(toLat){
+    let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000;
+    let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте';
+    upd(Math.max(0.5,d),lbl);
+  }
+}
 function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let [d,n]=v.split('|'); setInterCustom(+d,n); }
 function setCity(){ let v=document.getElementById('toCitySel').value; if(!v) return; let [d,n]=v.split('|'); setCityCustom(+d,n); }
 function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ loadAdmin(); loadAdminDrivers(); } }
@@ -325,7 +344,7 @@ async function applyFrom(lat,lng,label){
   document.getElementById('mapHint').textContent='✅ Ты на карте! Теперь выбери КУДА ехать сверху или ткни на карту';
   document.getElementById('hereBtn').textContent='✅ ТЫ ЗДЕСЬ, точка поставлена';
   setTimeout(()=>{ document.getElementById('hereBtn').textContent='📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА'; },3000);
-  if(toLat){ let d=map.distance([fromLat,fromLng],[toLat,toLng])/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); }
+  recalcAfterFrom();
   let needAddress = label.includes('Моё местоположение') || label.includes('Твоё местоположение') || label.includes('Центр карты') || label.includes('местоположение');
   if(needAddress){
     document.getElementById('from').value='Определяю адрес...';
@@ -336,6 +355,7 @@ async function applyFrom(lat,lng,label){
     } else {
       document.getElementById('from').value = label + ' 📍';
     }
+    recalcAfterFrom();
   }
 }
 async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
