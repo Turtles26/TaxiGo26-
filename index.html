@@ -52,11 +52,15 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
 .drop-group{background:#FFD500;padding:8px 12px;font-weight:900;font-size:14px;position:sticky;top:0}
 .drop-item{width:100%;padding:12px;text-align:left;border:none;border-bottom:1px solid #eee;background:#fff;font-size:16px;cursor:pointer}
 .drop-item:active{background:#FFD500}
+.price-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.price-row label{flex:1;font-size:13px;font-weight:800}
+.price-row input{width:100px;margin:0;text-align:center}
+.price-group{background:#FFD500;padding:8px 10px;border-radius:10px;font-weight:900;font-size:14px;margin:12px 0 8px}
 </style></head><body>
 <div class="tabs"><button class="active" onclick="show('p',this)">🧑 Пассажир</button><button onclick="show('d',this)">🚕 Водитель</button><button id="adminTab" class="hidden" onclick="show('a',this)">🛠 Админ</button></div>
 
 <div id="page-p" class="page active">
-  <div class="card"><b>TaxiGo Шемонаиха</b><br><small id="conn">Подключение...</small><br><button class="btn" style="padding:10px;font-size:14px;background:#0a9d4d;color:#fff" onclick="installApp(event)">УСТАНОВИТЬ → 📱</button></div>
+  <div class="card"><b>TaxiGo Шемонаиха</b><br><small id="conn">Подключение...</small><br><small id="priceSync" style="color:#666">Цены: загрузка...</small><br><button class="btn" style="padding:10px;font-size:14px;background:#0a9d4d;color:#fff" onclick="installApp(event)">УСТАНОВИТЬ → 📱</button></div>
   <div class="map-hint" id="mapHint">👇 Нажми 1 кнопку, и ты на карте</div>
   <div id="map"></div>
   <div class="card">
@@ -67,52 +71,7 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
     <div class="lbl lbl-big">🏁 КУДА ЕХАТЬ:</div>
     <input id="to" value="Выбери из списка или ткни на карту">
     <button class="drop-btn" id="toSelBtn" onclick="toggleList('toSelList')">🏘 Выбери село ↓</button>
-    <div id="toSelList" class="drop-list hidden">
-      <div class="drop-group">Вавилонский округ</div>
-      <button class="drop-item" onclick="setInterCustom(12,'с. Камышинка')">с. Камышинка, 12 км</button>
-      <button class="drop-item" onclick="setInterCustom(17,'с. Пруггерово')">с. Пруггерово, 17 км</button>
-      <button class="drop-item" onclick="setInterCustom(18,'с. Сугатовка')">с. Сугатовка, 18 км</button>
-      <button class="drop-item" onclick="setInterCustom(23,'с. Горкуново')">с. Горкуново, 23 км</button>
-      <button class="drop-item" onclick="setInterCustom(23,'с. Кенюхово')">с. Кенюхово, 23 км</button>
-      <div class="drop-group">Верх-Убинский округ</div>
-      <button class="drop-item" onclick="setInterCustom(43,'с. Верх-Уба')">с. Верх-Уба, 43 км</button>
-      <div class="drop-group">Волчанский округ</div>
-      <button class="drop-item" onclick="setInterCustom(17,'с. Березовка')">с. Березовка, 17 км</button>
-      <button class="drop-item" onclick="setInterCustom(22,'с. Волчанка')">с. Волчанка, 22 км</button>
-      <button class="drop-item" onclick="setInterCustom(25,'с. Крюковка')">с. Крюковка, 25 км</button>
-      <button class="drop-item" onclick="setInterCustom(34,'с. Кандыковка')">с. Кандыковка, 34 км</button>
-      <button class="drop-item" onclick="setInterCustom(41,'с. Большая речка')">с. Большая речка, 41 км</button>
-      <div class="drop-group">Выдрихинский округ</div>
-      <button class="drop-item" onclick="setInterCustom(10,'с. Межовка')">с. Межовка, 10 км</button>
-      <button class="drop-item" onclick="setInterCustom(20,'с. Выдриха')">с. Выдриха, 20 км</button>
-      <div class="drop-group">Зевакинский округ</div>
-      <button class="drop-item" onclick="setInterCustom(52,'с. Зевакино')">с. Зевакино, 52 км</button>
-      <button class="drop-item" onclick="setInterCustom(53,'с. Новая Убинка')">с. Новая Убинка, 53 км</button>
-      <button class="drop-item" onclick="setInterCustom(55,'с. Убинка')">с. Убинка, 55 км</button>
-      <div class="drop-group">Каменевский округ</div>
-      <button class="drop-item" onclick="setInterCustom(16,'с. Коневка')">с. Коневка, 16 км</button>
-      <button class="drop-item" onclick="setInterCustom(18,'с. Рулиха')">с. Рулиха, 18 км</button>
-      <button class="drop-item" onclick="setInterCustom(20,'с. Рассыпное')">с. Рассыпное, 20 км</button>
-      <button class="drop-item" onclick="setInterCustom(23,'ст. Рулиха')">ст. Рулиха, 23 км</button>
-      <button class="drop-item" onclick="setInterCustom(27,'с. Михайловка')">с. Михайловка, 27 км</button>
-      <div class="drop-group">Октябрьский округ</div>
-      <button class="drop-item" onclick="setInterCustom(10,'с. Октябрьское')">с. Октябрьское, 10 км</button>
-      <button class="drop-item" onclick="setInterCustom(16,'с. Садовое')">с. Садовое, 16 км</button>
-      <button class="drop-item" onclick="setInterCustom(25,'с. Луговое')">с. Луговое, 25 км</button>
-      <div class="drop-group">Первомайская п.а.</div>
-      <button class="drop-item" onclick="setInterCustom(50,'п. Первомайский')">п. Первомайский, 50 км</button>
-      <button class="drop-item" onclick="setInterCustom(55,'с. Ново-Ильинка')">с. Ново-Ильинка, 55 км</button>
-      <button class="drop-item" onclick="setInterCustom(55,'с. Барашки')">с. Барашки, 55 км</button>
-      <div class="drop-group">Разинский округ</div>
-      <button class="drop-item" onclick="setInterCustom(6,'с. Красная Шемонаиха')">с. Красная Шемонаиха, 6 км</button>
-      <button class="drop-item" onclick="setInterCustom(13,'с. Белый Камень')">с. Белый Камень, 13 км</button>
-      <button class="drop-item" onclick="setInterCustom(20,'с. Медведка')">с. Медведка, 20 км</button>
-      <div class="drop-group">Усть-Таловская п.а.</div>
-      <button class="drop-item" onclick="setInterCustom(5,'с. Березовка')">с. Березовка, 5 км</button>
-      <button class="drop-item" onclick="setInterCustom(9,'с. Половинка')">с. Половинка, 9 км</button>
-      <button class="drop-item" onclick="setInterCustom(10,'п. Усть-Таловка')">п. Усть-Таловка, 10 км</button>
-      <button class="drop-item" onclick="setInterCustom(21,'с. Заречное')">с. Заречное, 21 км</button>
-    </div>
+    <div id="toSelList" class="drop-list hidden"></div>
     <button class="drop-btn" id="toCityBtn" onclick="toggleList('toCityList')">🏙 Выбери город ↓</button>
     <div id="toCityList" class="drop-list hidden">
       <button class="drop-item" onclick="setCityCustom(2,'г. Шемонаиха')">г. Шемонаиха</button>
@@ -124,6 +83,7 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
     <div class="row"><span>Расстояние</span><b id="km">—</b></div>
     <div class="row"><span>Тип</span><b id="type">Выбери куда ехать</b></div>
     <div class="row"><span>Цена</span><b id="priceTxt">—</b></div>
+    <div class="row"><span>Комиссия</span><b id="feeTxt">—</b></div>
     <button class="btn" onclick="createOrder()">Заказать • <span id="priceBtn">—</span></button>
     <button class="btn hidden" id="cancelBtn" style="background:#e53935;color:#fff" onclick="cancelOrder()">❌ Отменить заказ</button>
     <div id="orderStatus" class="hidden" style="margin-top:10px"></div>
@@ -196,6 +156,12 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
 </div>
 
 <div id="page-a" class="page">
+  <div class="card"><b>💰 Ценообразование • Supabase</b><br><small style="color:#666">Меняешь, жмёшь Сохранить - у всех пассажиров сразу новая цена. <span id="pricingStatus">Загрузка...</span></small>
+    <div id="pricingForm" style="margin-top:12px"></div>
+    <button class="btn" onclick="savePricing()">💾 Сохранить цены в Supabase</button>
+    <button class="btn" style="background:#fff;color:#111;border:2px solid #111" onclick="resetPricing()">↩ Сбросить к стандартным</button>
+    <div id="pricingPreview" style="margin-top:12px;font-size:13px;background:#FFF8D6;padding:10px;border-radius:12px"></div>
+  </div>
   <div class="card"><b>📊 Админ • Сводка</b><div id="adminStats" style="margin-top:10px">Загрузка...</div><button class="btn" style="padding:10px;font-size:14px" onclick="loadAdmin();loadAdminDrivers();">🔄 Обновить админку</button><button class="btn" style="padding:10px;font-size:14px;background:#e53935;color:#fff;margin-top:8px" onclick="clearAllOrders()">🗑 Удалить ВСЕ заказы</button></div>
   <div class="card"><b>👨‍✈️ Админ • Водители</b><div id="adminDrivers">Загрузка...</div></div>
   <div class="card"><b>🧾 Админ • Заказы</b><div id="adminList">Загрузка...</div></div>
@@ -211,6 +177,76 @@ let myOrderId=null, myDriverId=null, myDriverPhone='', pollTimer=null, deferredP
 let mapClickStep='to', markerFrom=null, markerTo=null, pendingPhone='', pendingPass='';
 let acceptedOrderId=null, acceptedOrderData=null, acceptingNow=false;
 let driverMarker=null, driverWatchTimer=null, lastDriverPos=null, driverLocTimer=null, passengerPollTimer=null, lastPassengerStatus='';
+const DEFAULT_PRICING = {city_base:150, city_per_km:120, city_min:500, city_max_km:25, inter_base:1000, inter_per_km:180, night_percent:0, night_from:23, night_to:6, waiting_free_min:5, waiting_per_min:50, extra_passenger:0, luggage:0, child_seat:0, commission_percent:10, min_price:500, round_to:10};
+let PRICING = {...DEFAULT_PRICING};
+let VILLAGE_KM = {'камышинка':12,'пруггерово':17,'сугатовка':18,'горкуново':23,'кенюхово':23,'верх-уба':43,'верх уба':43,'березовка':5,'волчанка':22,'крюковка':25,'кандыковка':34,'большая речка':41,'межовка':10,'выдриха':20,'зевакино':52,'новая убинка':53,'убинка':55,'коневка':16,'рулиха':18,'рассыпное':20,'михайловка':27,'октябрьское':10,'садовое':16,'луговое':25,'первомайский':50,'ново-ильинка':55,'барашки':55,'красная шемонаиха':6,'белый камень':13,'медведка':20,'половинка':9,'усть-таловка':10,'заречное':21};
+function pricingToApp(db){ if(!db) return; let p={...DEFAULT_PRICING}; ['city_base','city_per_km','city_min','city_max_km','inter_base','inter_per_km','night_percent','night_from','night_to','waiting_free_min','waiting_per_min','extra_passenger','luggage','child_seat','commission_percent','min_price','round_to'].forEach(k=>{ if(db[k]!==null && db[k]!==undefined) p[k]=Number(db[k]); }); PRICING=p; if(db.villages && typeof db.villages==='object'){ Object.keys(db.villages).forEach(k=>{ if(VILLAGE_KM[k]!==undefined) VILLAGE_KM[k]=Number(db.villages[k]); }); } }
+async function loadPricingFromDB(){
+  try{
+    let {data, error} = await sb.from('pricing').select('*').eq('id',1).maybeSingle();
+    if(error) throw error;
+    if(data){ pricingToApp(data); document.getElementById('priceSync').textContent='Цены: из Supabase ✅'; document.getElementById('pricingStatus').textContent='Загружено из Supabase ✅'; }
+    else { document.getElementById('priceSync').textContent='Цены: стандартные'; }
+  }catch(e){ document.getElementById('priceSync').textContent='Цены: стандартные (нет связи с таблицей pricing)'; document.getElementById('pricingStatus').textContent='Ошибка: '+e.message+' - проверь, создал ли таблицу pricing'; }
+  renderVillageList(); renderPricingForm(); recalcAfterFrom();
+}
+function getNum(id, def){ let el=document.getElementById(id); if(!el) return def; let v=parseFloat(el.value); return isNaN(v)?def:v; }
+function renderPricingForm(){
+  let el=document.getElementById('pricingForm'); if(!el) return;
+  let f=(label,id,val,unit)=>`<div class="price-row"><label>${label}</label><input id="${id}" type="number" value="${val}"><span style="font-size:12px;font-weight:800;width:30px">${unit}</span></div>`;
+  let html='';
+  html+='<div class="price-group">🏙 ПО ГОРОДУ / ДО 25 КМ</div>';
+  html+=f('Посадка / база','pr_city_base',PRICING.city_base,'₸');
+  html+=f('За 1 км по городу','pr_city_per_km',PRICING.city_per_km,'₸');
+  html+=f('Минимальная цена','pr_city_min',PRICING.city_min,'₸');
+  html+=f('До скольки км - город','pr_city_max_km',PRICING.city_max_km,'км');
+  html+='<div class="price-group">🛣 МЕЖГОРОД</div>';
+  html+=f('Посадка / база межгород','pr_inter_base',PRICING.inter_base,'₸');
+  html+=f('За 1 км межгород','pr_inter_per_km',PRICING.inter_per_km,'₸');
+  html+='<div class="price-group">🌙 НОЧЬ И ДОПЛАТЫ</div>';
+  html+=f('Ночная наценка','pr_night_percent',PRICING.night_percent,'%');
+  html+=f('Ночь с (час)','pr_night_from',PRICING.night_from,'ч');
+  html+=f('Ночь до (час)','pr_night_to',PRICING.night_to,'ч');
+  html+=f('Бесплатное ожидание','pr_waiting_free_min',PRICING.waiting_free_min,'мин');
+  html+=f('Ожидание сверх, за мин','pr_waiting_per_min',PRICING.waiting_per_min,'₸');
+  html+=f('Доп. пассажир','pr_extra_passenger',PRICING.extra_passenger,'₸');
+  html+=f('Багаж / груз','pr_luggage',PRICING.luggage,'₸');
+  html+=f('Детское кресло','pr_child_seat',PRICING.child_seat,'₸');
+  html+='<div class="price-group">🧾 КОМИССИЯ И ОКРУГЛЕНИЕ</div>';
+  html+=f('Твоя комиссия с заказа','pr_commission_percent',PRICING.commission_percent,'%');
+  html+=f('Минимальная цена заказа','pr_min_price',PRICING.min_price,'₸');
+  html+=f('Округлять цену до','pr_round_to',PRICING.round_to,'₸');
+  html+='<div class="price-group">🏘 КМ ДО СЁЛ (от Шемонаихи)</div><div id="villagePricing"></div>';
+  el.innerHTML=html;
+  let vHtml=Object.entries(VILLAGE_KM).map(([k,v])=>`<div class="price-row"><label>${k}</label><input id="village_${k}" type="number" value="${v}"><span style="font-size:12px;font-weight:800;width:30px">км</span></div>`).join('');
+  document.getElementById('villagePricing').innerHTML=vHtml;
+  updatePricingPreview();
+}
+function updatePricingPreview(){
+  let el=document.getElementById('pricingPreview'); if(!el) return;
+  let ex=(km)=>calcPreview(km);
+  el.innerHTML=`<b>Пример с текущими ставками:</b><br>По городу 2 км = ${ex(2)} ₸ • Камышинка 12 км = ${ex(12)} ₸ • Крюковка 25 км = ${ex(25)} ₸ • Крюковка→Камышинка 37 км = ${ex(37)} ₸ • Усть-Каменогорск 105 км = ${ex(105)} ₸ • Семей 130 км = ${ex(130)} ₸<br><small>Ночь: +${PRICING.night_percent}% с ${PRICING.night_from}:00 до ${PRICING.night_to}:00 • Комиссия тебе: ${PRICING.commission_percent}% • Округление до ${PRICING.round_to} ₸</small>`;
+}
+function calcPreview(km){ let base=km<=PRICING.city_max_km ? PRICING.city_base+km*PRICING.city_per_km : PRICING.inter_base+km*PRICING.inter_per_km; let p=Math.max(PRICING.city_min, PRICING.min_price, base); p=Math.round(p/PRICING.round_to)*PRICING.round_to; return p; }
+async function savePricing(){
+  if(!isAdminDriver()) return alert('Только админ может менять цены');
+  let payload={id:1, city_base:getNum('pr_city_base',150), city_per_km:getNum('pr_city_per_km',120), city_min:getNum('pr_city_min',500), city_max_km:getNum('pr_city_max_km',25), inter_base:getNum('pr_inter_base',1000), inter_per_km:getNum('pr_inter_per_km',180), night_percent:getNum('pr_night_percent',0), night_from:getNum('pr_night_from',23), night_to:getNum('pr_night_to',6), waiting_free_min:getNum('pr_waiting_free_min',5), waiting_per_min:getNum('pr_waiting_per_min',50), extra_passenger:getNum('pr_extra_passenger',0), luggage:getNum('pr_luggage',0), child_seat:getNum('pr_child_seat',0), commission_percent:getNum('pr_commission_percent',10), min_price:getNum('pr_min_price',500), round_to:getNum('pr_round_to',10), updated_at:new Date().toISOString()};
+  let villages={}; Object.keys(VILLAGE_KM).forEach(k=>{ let inp=document.getElementById('village_'+k); if(inp){ let v=parseFloat(inp.value); if(!isNaN(v)&&v>0) villages[k]=v; } });
+  payload.villages=villages;
+  document.getElementById('pricingStatus').textContent='Сохранение...';
+  let {error}=await sb.from('pricing').upsert([payload],{onConflict:'id'});
+  if(error) return alert('Ошибка сохранения: '+error.message+'\nПроверь, создал ли таблицу pricing и политики в Supabase');
+  pricingToApp(payload); renderVillageList(); renderPricingForm(); recalcAfterFrom();
+  document.getElementById('pricingStatus').textContent='Сохранено в Supabase ✅';
+  alert('Цены сохранены в Supabase ✅ Теперь у всех пассажиров новая цена');
+}
+async function resetPricing(){
+  if(!confirm('Сбросить все цены к стандартным и записать в Supabase?')) return;
+  let payload={id:1, ...DEFAULT_PRICING, villages:{}, updated_at:new Date().toISOString()};
+  let {error}=await sb.from('pricing').upsert([payload],{onConflict:'id'});
+  if(error) return alert('Ошибка: '+error.message);
+  PRICING={...DEFAULT_PRICING}; loadPricingFromDB();
+}
 function normPhone(p){ p = String(p||'').replace(/[^0-9+]/g,''); if(p.startsWith('8')) p = '+7' + p.slice(1); if(p.startsWith('7') && !p.startsWith('+')) p = '+' + p; return p; }
 function shortTxt(t){ t=String(t||''); if(t.length>45) return t.slice(0,45)+'…'; return t||'—'; }
 function fmtDate(d){ try{ let dt=new Date(d); return dt.toLocaleDateString('ru-RU')+' '+dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
@@ -258,7 +294,32 @@ function saveMyOrder(id, orderPrice){ myOrderId=id; try{ localStorage.setItem('t
 function clearMyOrder(){ myOrderId=null; try{ localStorage.removeItem('taxigo_my_order'); }catch(e){} if(passengerPollTimer){ clearInterval(passengerPollTimer); passengerPollTimer=null; } }
 async function releaseMyOrder(){ if(!acceptedOrderId) return; await sb.from('orders').update({status:'searching', driver_id: null}).eq('id', acceptedOrderId).eq('driver_id', myDriverId); clearAccepted(); }
 async function checkAcceptedStillValid(){ let la = loadAcceptedLocal(); if(!la) return false; let {data} = await sb.from('orders').select('*').eq('id', la.id).maybeSingle(); if(!data || data.status !== 'accepted' || data.driver_id !== myDriverId){ clearAccepted(); return false; } saveAccepted(data); renderAcceptedOrder(data); return true; }
-const VILLAGE_KM = {'камышинка':12,'пруггерово':17,'сугатовка':18,'горкуново':23,'кенюхово':23,'верх-уба':43,'верх уба':43,'березовка':5,'волчанка':22,'крюковка':25,'кандыковка':34,'большая речка':41,'межовка':10,'выдриха':20,'зевакино':52,'новая убинка':53,'убинка':55,'коневка':16,'рулиха':18,'рассыпное':20,'михайловка':27,'октябрьское':10,'садовое':16,'луговое':25,'первомайский':50,'ново-ильинка':55,'барашки':55,'красная шемонаиха':6,'белый камень':13,'медведка':20,'половинка':9,'усть-таловка':10,'заречное':21};
+const VILLAGE_GROUPS = [
+  ['Вавилонский округ', [['с. Камышинка',12],['с. Пруггерово',17],['с. Сугатовка',18],['с. Горкуново',23],['с. Кенюхово',23]]],
+  ['Верх-Убинский округ', [['с. Верх-Уба',43]]],
+  ['Волчанский округ', [['с. Березовка',17],['с. Волчанка',22],['с. Крюковка',25],['с. Кандыковка',34],['с. Большая речка',41]]],
+  ['Выдрихинский округ', [['с. Межовка',10],['с. Выдриха',20]]],
+  ['Зевакинский округ', [['с. Зевакино',52],['с. Новая Убинка',53],['с. Убинка',55]]],
+  ['Каменевский округ', [['с. Коневка',16],['с. Рулиха',18],['с. Рассыпное',20],['ст. Рулиха',23],['с. Михайловка',27]]],
+  ['Октябрьский округ', [['с. Октябрьское',10],['с. Садовое',16],['с. Луговое',25]]],
+  ['Первомайская п.а.', [['п. Первомайский',50],['с. Ново-Ильинка',55],['с. Барашки',55]]],
+  ['Разинский округ', [['с. Красная Шемонаиха',6],['с. Белый Камень',13],['с. Медведка',20]]],
+  ['Усть-Таловская п.а.', [['с. Березовка',5],['с. Половинка',9],['п. Усть-Таловка',10],['с. Заречное',21]]]
+];
+function renderVillageList(){
+  let el=document.getElementById('toSelList'); if(!el) return;
+  let html='';
+  VILLAGE_GROUPS.forEach(([g, items])=>{
+    html+=`<div class="drop-group">${g}</div>`;
+    items.forEach(([name, defKm])=>{
+      let key=name.replace(/^(с\.|п\.|ст\.)\s*/,'').toLowerCase();
+      let km = VILLAGE_KM[key]!==undefined ? VILLAGE_KM[key] : defKm;
+      let safeName = name.replace(/'/g,"\\'");
+      html+=`<button class="drop-item" onclick="setInterCustom(${km},'${safeName}')">${name}, ${km} км</button>`;
+    });
+  });
+  el.innerHTML=html;
+}
 function getFromVillageKm(){
   let txt = (document.getElementById('from').value||'').toLowerCase();
   let keys = Object.keys(VILLAGE_KM).sort((a,b)=>b.length-a.length);
@@ -272,8 +333,19 @@ function isFromInShemonaikha(){
   if(txt.includes('шемонаиха')) return true;
   return isPointInShemonaikha(fromLat,fromLng);
 }
-function calc(km){ return km>25 ? Math.round((1000+km*180)/10)*10 : Math.round(Math.max(500,150+km*120)/10)*10; }
-function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= label; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
+function isNightNow(){
+  let h = new Date().getHours();
+  if(PRICING.night_from > PRICING.night_to){ return h>=PRICING.night_from || h<PRICING.night_to; }
+  return h>=PRICING.night_from && h<PRICING.night_to;
+}
+function calc(km){
+  let base = km <= PRICING.city_max_km ? PRICING.city_base + km*PRICING.city_per_km : PRICING.inter_base + km*PRICING.inter_per_km;
+  let p = Math.max(PRICING.city_min, PRICING.min_price, base);
+  if(isNightNow() && PRICING.night_percent>0){ p = p * (1 + PRICING.night_percent/100); }
+  p = Math.round(p/PRICING.round_to)*PRICING.round_to;
+  return p;
+}
+function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= label + (isNightNow() && PRICING.night_percent>0 ? ' • 🌙 ночь +'+PRICING.night_percent+'%' : ''); document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; let feeEl=document.getElementById('feeTxt'); if(feeEl) feeEl.textContent=Math.round(price*PRICING.commission_percent/100)+' ₸ ('+PRICING.commission_percent+'%)'; }
 function toggleList(id){ let el=document.getElementById(id); if(!el) return; let wasHidden=el.classList.contains('hidden'); document.getElementById('toSelList').classList.add('hidden'); document.getElementById('toCityList').classList.add('hidden'); if(wasHidden) el.classList.remove('hidden'); }
 function setInterCustom(d,n){ document.getElementById('toSel').value=d+'|'+n; document.getElementById('toCitySel').value=''; document.getElementById('toCityBtn').textContent='🏙 Выбери город ↓'; document.getElementById('toSelBtn').textContent='🏘 '+n+' ↓'; document.getElementById('toSelList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(fromV){ upd(fromV.km+ +d, fromV.name+' -> '+n+' (через Шемонаиху)'); } else { upd(+d,n); } }
 function setCityCustom(d,n){ document.getElementById('toCitySel').value=d+'|'+n; document.getElementById('toSel').value=''; document.getElementById('toSelBtn').textContent='🏘 Выбери село ↓'; document.getElementById('toCityBtn').textContent='🏙 '+n+' ↓'; document.getElementById('toCityList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(n.includes('Шемонаиха')){ if(fromV){ upd(fromV.km, fromV.name+' -> г. Шемонаиха'); } else if(isFromInShemonaikha()){ upd(2,'По городу Шемонаиха'); } else { let mapKm=2; try{ if(window.map && fromLat) mapKm=Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){} upd(Math.round(mapKm*10)/10,'г. Шемонаиха'); } } else { if(fromV){ upd(d+fromV.km, fromV.name+' -> '+n); } else { upd(d,n); } } }
@@ -298,7 +370,7 @@ function recalcAfterFrom(){
 }
 function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let [d,n]=v.split('|'); setInterCustom(+d,n); }
 function setCity(){ let v=document.getElementById('toCitySel').value; if(!v) return; let [d,n]=v.split('|'); setCityCustom(+d,n); }
-function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ loadAdmin(); loadAdminDrivers(); } }
+function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ renderPricingForm(); loadAdmin(); loadAdminDrivers(); } }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 async function installApp(e){ if(e) e.stopPropagation(); if(window.matchMedia('(display-mode: standalone)').matches){alert('Уже установлено');return} if(deferredPrompt){deferredPrompt.prompt(); let r=await deferredPrompt.userChoice; deferredPrompt=null; return} if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('На Айфоне: Поделиться → На экран «Домой» → Добавить')} else {alert('Нажми три точки ⋮ → Добавить на главный экран')} }
 function compressImage(file){ return new Promise((res,rej)=>{ let r=new FileReader(); r.onload=e=>{ let img=new Image(); img.onload=()=>{ let max=400,w=img.width,h=img.height; if(w>max){h=h*max/w;w=max} if(h>max){w=w*max/h;h=max} let c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',0.6)); }; img.onerror=rej; img.src=e.target.result; }; r.onerror=rej; r.readAsDataURL(file); }); }
@@ -361,6 +433,7 @@ async function applyFrom(lat,lng,label){
 async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
 map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; document.getElementById('toCitySel').value=''; document.getElementById('toSelBtn').textContent='🏘 Выбери село ↓'; document.getElementById('toCityBtn').textContent='🏙 Выбери город ↓'; let d=map.distance([fromLat,fromLng],e.latlng)/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); });
 sb.from('orders').select('id').limit(1).then(({error})=>{ document.getElementById('conn').textContent = error ? '❌ Ошибка: '+error.message : '✅ Сервер подключён'; });
+sb.channel('pricing-live').on('postgres_changes',{event:'*',schema:'public',table:'pricing',filter:'id=eq.1'},payload=>{ if(payload.new){ pricingToApp(payload.new); renderVillageList(); renderPricingForm(); recalcAfterFrom(); document.getElementById('priceSync').textContent='Цены обновлены админом ✅'; } }).subscribe();
 function clearDriverMarker(){ if(driverMarker){ driverMarker.remove(); driverMarker=null; } if(driverWatchTimer){ clearInterval(driverWatchTimer); driverWatchTimer=null; } lastDriverPos=null; }
 function startWatchDriver(driverId){
   if(!driverId) return;
@@ -510,8 +583,8 @@ async function toggleOnline(){
   else { await releaseMyOrder(); await sb.from('drivers').update({status:'offline'}).eq('id',myDriverId); setOnlineUI(false); stopDriverLocation(); if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } document.getElementById('driverOrders').textContent='🔴 Ты не активен. Заказы не приходят. Нажми «На линии», чтобы снова получать заказы.'; }
 }
 async function logoutDriver(){ if(!confirm('Выйти из профиля водителя?')) return; if(myDriverId){ try{ await releaseMyOrder(); await sb.from('drivers').update({status:'offline'}).eq('id',myDriverId); }catch(e){} } if(pollTimer){ clearInterval(pollTimer); pollTimer=null; } isOnline=false; myDriverId=null; myDriverPhone=''; pendingPhone=''; pendingPass=''; clearAccepted(); stopDriverLocation(); localStorage.removeItem('taxigo_driver'); localStorage.removeItem('taxigo_online'); document.getElementById('loginPhone').value=''; document.getElementById('loginPass').value=''; document.getElementById('dPhone').value=''; document.getElementById('dName').value=''; document.getElementById('dCar').value=''; document.getElementById('dCarNum').value=''; document.getElementById('dBal').textContent='0 ₸'; document.getElementById('rName').value=''; document.getElementById('rCar').value=''; document.getElementById('rCarNum').value=''; document.getElementById('rPass').value=''; let p2=document.getElementById('dPhotoPreview2'); if(p2){p2.src='';p2.classList.add('hidden');} setOnlineUI(false); updateAdminVisibility(); showLogin(); document.getElementById('driverOrders').textContent='Ты вышел. Введи номер, чтобы войти.'; }
-function renderOrder(o){ if(acceptedOrderId || acceptingNow) return; document.getElementById('driverOrders').innerHTML=`<div class="card" style="margin:0"><b>ЗАБРАТЬ:</b> <span class="big">${o.from_text}</span><br><b>ОТВЕЗТИ:</b> <span class="big">${o.to_text}</span><br><br>${o.distance_km} км • ${o.price} ₸ • Вам: ${Math.round(o.price*0.9)} ₸<br>Тел: ${o.passenger_phone}<br><button class="btn" onclick="acceptOrder('${o.id}')">Принять за 15 сек</button></div>`; }
-function renderAcceptedOrder(o){ if(!o) return; document.getElementById('driverOrders').innerHTML = `<div class="card" style="margin:0; background:#e8ffe8"><b style="font-size:18px">🚕 ЗАКАЗ ПРИНЯТ!</b><br><br><b>ЗАБРАТЬ ОТСЮДА:</b><br><span class="big">${o.from_text}</span><br><br><b>ОТВЕЗТИ СЮДА:</b><br><span class="big">${o.to_text}</span><br><br><b>Клиент:</b> ${o.passenger_phone}<br><b>Цена:</b> ${o.price} ₸ • Тебе: ${Math.round(o.price*0.9)} ₸<br><br><a href="tel:${o.passenger_phone}" style="display:block;background:#111;color:#FFD500;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📞 ПОЗВОНИТЬ КЛИЕНТУ</a><a href="https://2gis.kz/directions?from=${o.from_lat},${o.from_lng}&to=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#22c55e;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">🗺 ПОСТРОИТЬ МАРШРУТ В 2ГИС</a><a href="https://www.google.com/maps/dir/?api=1&origin=${o.from_lat},${o.from_lng}&destination=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#4285F4;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📍 МАРШРУТ В GOOGLE MAPS</a><button class="btn" onclick="finishOrder('${o.id}', ${o.price})">✅ ДОЕХАЛИ • ЗАВЕРШИТЬ</button></div>`; }
+function renderOrder(o){ if(acceptedOrderId || acceptingNow) return; document.getElementById('driverOrders').innerHTML=`<div class="card" style="margin:0"><b>ЗАБРАТЬ:</b> <span class="big">${o.from_text}</span><br><b>ОТВЕЗТИ:</b> <span class="big">${o.to_text}</span><br><br>${o.distance_km} км • ${o.price} ₸ • Вам: ${Math.round(o.price*(100-PRICING.commission_percent)/100)} ₸<br>Тел: ${o.passenger_phone}<br><button class="btn" onclick="acceptOrder('${o.id}')">Принять за 15 сек</button></div>`; }
+function renderAcceptedOrder(o){ if(!o) return; document.getElementById('driverOrders').innerHTML = `<div class="card" style="margin:0; background:#e8ffe8"><b style="font-size:18px">🚕 ЗАКАЗ ПРИНЯТ!</b><br><br><b>ЗАБРАТЬ ОТСЮДА:</b><br><span class="big">${o.from_text}</span><br><br><b>ОТВЕЗТИ СЮДА:</b><br><span class="big">${o.to_text}</span><br><br><b>Клиент:</b> ${o.passenger_phone}<br><b>Цена:</b> ${o.price} ₸ • Тебе: ${Math.round(o.price*(100-PRICING.commission_percent)/100)} ₸<br><br><a href="tel:${o.passenger_phone}" style="display:block;background:#111;color:#FFD500;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📞 ПОЗВОНИТЬ КЛИЕНТУ</a><a href="https://2gis.kz/directions?from=${o.from_lat},${o.from_lng}&to=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#22c55e;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">🗺 ПОСТРОИТЬ МАРШРУТ В 2ГИС</a><a href="https://www.google.com/maps/dir/?api=1&origin=${o.from_lat},${o.from_lng}&destination=${o.to_lat},${o.to_lng}" target="_blank" style="display:block;background:#4285F4;color:#fff;text-align:center;padding:15px;border-radius:12px;text-decoration:none;font-weight:800;margin-bottom:10px">📍 МАРШРУТ В GOOGLE MAPS</a><button class="btn" onclick="finishOrder('${o.id}', ${o.price})">✅ ДОЕХАЛИ • ЗАВЕРШИТЬ</button></div>`; }
 async function checkOrders(){ if(!isOnline) return; if(acceptedOrderId || acceptingNow){ if(acceptedOrderData) renderAcceptedOrder(acceptedOrderData); return; } let localAcc = loadAcceptedLocal(); if(localAcc && localAcc.driver_id===myDriverId){ let valid = await checkAcceptedStillValid(); if(valid) return; } let {data,error} = await sb.from('orders').select('*').eq('status','searching').order('created_at',{ascending:false}).limit(5); if(error) return; if(!data || data.length===0){ document.getElementById('driverOrders').textContent='Нет заказов в поиске. Жди, заказ появится здесь сам.'; return; } renderOrder(data[0]); }
 async function acceptOrder(orderId){
   if(!myDriverId) return alert('Сначала войди как водитель');
@@ -536,7 +609,7 @@ async function acceptOrder(orderId){
   }
   saveAccepted(data); renderAcceptedOrder(data);
 }
-async function finishOrder(orderId, priceVal){ await sb.from('orders').update({status:'finished'}).eq('id',orderId).eq('driver_id',myDriverId); let earn = Math.round(priceVal*0.9); let {data: drv} = await sb.from('drivers').select('balance').eq('id',myDriverId).single(); let newBal = (drv?.balance||0) + earn; await sb.from('drivers').update({balance:newBal}).eq('id',myDriverId); document.getElementById('dBal').textContent = newBal+' ₸'; alert('Поездка завершена! Тебе +'+earn+' ₸. Возьми с клиента '+priceVal+' ₸ наличными.'); clearAccepted(); document.getElementById('driverOrders').textContent='Ждём следующий заказ...'; if(isOnline){ await checkOrders(); if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(checkOrders, 5000); } }
+async function finishOrder(orderId, priceVal){ await sb.from('orders').update({status:'finished'}).eq('id',orderId).eq('driver_id',myDriverId); let earn = Math.round(priceVal*(100-PRICING.commission_percent)/100); let {data: drv} = await sb.from('drivers').select('balance').eq('id',myDriverId).single(); let newBal = (drv?.balance||0) + earn; await sb.from('drivers').update({balance:newBal}).eq('id',myDriverId); document.getElementById('dBal').textContent = newBal+' ₸'; alert('Поездка завершена! Тебе +'+earn+' ₸. Возьми с клиента '+priceVal+' ₸ наличными.'); clearAccepted(); document.getElementById('driverOrders').textContent='Ждём следующий заказ...'; if(isOnline){ await checkOrders(); if(pollTimer) clearInterval(pollTimer); pollTimer=setInterval(checkOrders, 5000); } }
 async function loadAdminDrivers(){
   if(!isAdminDriver()) return;
   let {data} = await sb.from('drivers').select('*').order('created_at',{ascending:false});
@@ -601,9 +674,9 @@ async function loadAdmin(){
   let todayOrders = data.filter(o=>String(o.created_at||'').slice(0,10)===today);
   let finished = data.filter(o=>o.status==='finished');
   let totalSum = finished.reduce((s,o)=>s+(o.price||0),0);
-  let mySum = Math.round(totalSum*0.1);
+  let mySum = Math.round(totalSum*PRICING.commission_percent/100);
   let onlineCount = (drivers||[]).filter(d=>d.status==='online').length;
-  document.getElementById('adminStats').innerHTML = `<div class="admin-stat"><div class="admin-stat-box"><b>${todayOrders.length}</b><span>ЗАКАЗОВ СЕГОДНЯ</span></div><div class="admin-stat-box"><b>${totalSum} ₸</b><span>ОБОРОТ ВСЕГО</span></div><div class="admin-stat-box"><b>${mySum} ₸</b><span>ТВОИ 10%</span></div><div class="admin-stat-box"><b>${onlineCount}</b><span>НА ЛИНИИ</span></div></div><div style="font-size:12px;color:#666;margin-top:8px">Всего заказов в списке: ${data.length} • Завершено: ${finished.length} • В поиске: ${data.filter(o=>o.status==='searching').length}</div>`;
+  document.getElementById('adminStats').innerHTML = `<div class="admin-stat"><div class="admin-stat-box"><b>${todayOrders.length}</b><span>ЗАКАЗОВ СЕГОДНЯ</span></div><div class="admin-stat-box"><b>${totalSum} ₸</b><span>ОБОРОТ ВСЕГО</span></div><div class="admin-stat-box"><b>${mySum} ₸</b><span>ТВОИ ${PRICING.commission_percent}%</span></div><div class="admin-stat-box"><b>${onlineCount}</b><span>НА ЛИНИИ</span></div></div><div style="font-size:12px;color:#666;margin-top:8px">Всего заказов в списке: ${data.length} • Завершено: ${finished.length} • В поиске: ${data.filter(o=>o.status==='searching').length}</div>`;
   document.getElementById('adminList').innerHTML = data.map(o=>{
     let drv = dMap[o.driver_id] || null;
     let savedName = (o.driver_name && o.driver_name!=='Водитель' && o.driver_name!=='Без имени') ? o.driver_name : '';
@@ -622,12 +695,15 @@ async function loadAdmin(){
       <div style="display:flex;justify-content:space-between;gap:8px"><b>${shortTxt(o.from_text)} → ${shortTxt(o.to_text)}</b>${statusBadge(showStatus)}</div>
       <div style="font-size:13px;margin-top:6px">👤 Клиент: <a href="tel:${o.passenger_phone}">${o.passenger_phone||'—'}</a> • 📏 ${o.distance_km||0} км</div>
       <div style="font-size:13px">🚕 Водитель: ${drvTxt}</div>
-      <div style="font-size:13px">💰 Цена: <b>${o.price} ₸</b> • Водителю: ${Math.round((o.price||0)*0.9)} ₸ • Тебе: <b>${Math.round((o.price||0)*0.1)} ₸</b></div>
+      <div style="font-size:13px">💰 Цена: <b>${o.price} ₸</b> • Водителю: ${Math.round((o.price||0)*(100-PRICING.commission_percent)/100)} ₸ • Тебе: <b>${Math.round((o.price||0)*PRICING.commission_percent/100)} ₸</b></div>
       <div style="font-size:12px;color:#666">🕒 ${fmtDate(o.created_at)} • #${String(o.id).slice(0,8)}</div>
       ${isBroken ? `<div class="mini-row"><button class="mini-btn" style="background:#FFD500" onclick="adminReturnToSearch('${o.id}')">🔄 ВЕРНУТЬ В ПОИСК</button><button class="mini-btn" style="background:#e53935;color:#fff" onclick="adminCancelOrder('${o.id}')">❌ ОТМЕНИТЬ</button><button class="mini-btn" style="background:#111;color:#fff" onclick="adminDeleteOrder('${o.id}','${String(o.from_text||'').replace(/'/g,'')}','${String(o.to_text||'').replace(/'/g,'')}')">🗑 УДАЛИТЬ</button></div>` : `<div class="mini-row"><a href="tel:${o.passenger_phone}" style="flex:1;text-align:center;background:#111;color:#FFD500;padding:8px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800">📞 КЛИЕНТУ</a>${drvPhoneForBtn?`<a href="tel:${drvPhoneForBtn}" style="flex:1;text-align:center;background:#FFD500;color:#111;padding:8px;border-radius:10px;text-decoration:none;font-size:12px;font-weight:800">📞 ВОДИТЕЛЮ</a>`:`<span style="flex:1;text-align:center;background:#eee;color:#999;padding:8px;border-radius:10px;font-size:12px;font-weight:800">НЕТ ВОДИТЕЛЯ</span>`}</div><div class="mini-row"><button class="mini-btn" style="background:#e53935;color:#fff" onclick="adminCancelOrder('${o.id}')">❌ ОТМЕНИТЬ</button><button class="mini-btn" style="background:#111;color:#fff" onclick="adminDeleteOrder('${o.id}','${String(o.from_text||'').replace(/'/g,'')}','${String(o.to_text||'').replace(/'/g,'')}')">🗑 УДАЛИТЬ</button></div>`}
     </div>`;
   }).join('');
 }
+renderVillageList();
+renderPricingForm();
+loadPricingFromDB();
 updateAdminVisibility();
 restorePassengerOrder();
 let savedDriver = localStorage.getItem('taxigo_driver');
