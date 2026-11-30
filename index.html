@@ -177,7 +177,7 @@ let myOrderId=null, myDriverId=null, myDriverPhone='', pollTimer=null, deferredP
 let mapClickStep='to', markerFrom=null, markerTo=null, pendingPhone='', pendingPass='';
 let acceptedOrderId=null, acceptedOrderData=null, acceptingNow=false;
 let driverMarker=null, driverWatchTimer=null, lastDriverPos=null, driverLocTimer=null, passengerPollTimer=null, lastPassengerStatus='';
-const DEFAULT_PRICING = {city_base:150, city_per_km:120, city_min:500, city_max_km:2, district_base:500, district_per_km:150, district_max_km:30, inter_base:1000, inter_per_km:180, night_percent:0, night_from:23, night_to:6, waiting_free_min:5, waiting_per_min:50, extra_passenger:0, luggage:0, child_seat:0, commission_percent:10, min_price:500, round_to:10};
+const DEFAULT_PRICING = {city_base:150, city_per_km:120, city_min:500, city_max_km:2, district_base:500, district_per_km:150, district_max_km:30, inter_base:1000, inter_per_km:180, inter_max_km:150, night_percent:0, night_from:23, night_to:6, waiting_free_min:5, waiting_per_min:50, extra_passenger:0, luggage:0, child_seat:0, commission_percent:10, min_price:500, round_to:10};
 let PRICING = {...DEFAULT_PRICING};
 let VILLAGE_KM = {'камышинка':12,'пруггерово':17,'сугатовка':18,'горкуново':23,'кенюхово':23,'верх-уба':43,'верх уба':43,'березовка':5,'волчанка':22,'крюковка':25,'кандыковка':34,'большая речка':41,'межовка':10,'выдриха':20,'зевакино':52,'новая убинка':53,'убинка':55,'коневка':16,'рулиха':18,'рассыпное':20,'михайловка':27,'октябрьское':10,'садовое':16,'луговое':25,'первомайский':50,'ново-ильинка':55,'барашки':55,'красная шемонаиха':6,'белый камень':13,'медведка':20,'половинка':9,'усть-таловка':10,'заречное':21};
 const VILLAGE_GROUPS = [
@@ -192,7 +192,7 @@ const VILLAGE_GROUPS = [
   ['Разинский округ', [['с. Красная Шемонаиха',6],['с. Белый Камень',13],['с. Медведка',20]]],
   ['Усть-Таловская п.а.', [['с. Березовка',5],['с. Половинка',9],['п. Усть-Таловка',10],['с. Заречное',21]]]
 ];
-function pricingToApp(db){ if(!db) return; let p={...DEFAULT_PRICING}; ['city_base','city_per_km','city_min','city_max_km','district_base','district_per_km','district_max_km','inter_base','inter_per_km','night_percent','night_from','night_to','waiting_free_min','waiting_per_min','extra_passenger','luggage','child_seat','commission_percent','min_price','round_to'].forEach(k=>{ if(db[k]!==null && db[k]!==undefined) p[k]=Number(db[k]); }); PRICING=p; if(db.villages && typeof db.villages==='object'){ Object.keys(db.villages).forEach(k=>{ if(VILLAGE_KM[k]!==undefined) VILLAGE_KM[k]=Number(db.villages[k]); }); } }
+function pricingToApp(db){ if(!db) return; let p={...DEFAULT_PRICING}; ['city_base','city_per_km','city_min','city_max_km','district_base','district_per_km','district_max_km','inter_base','inter_per_km','inter_max_km','night_percent','night_from','night_to','waiting_free_min','waiting_per_min','extra_passenger','luggage','child_seat','commission_percent','min_price','round_to'].forEach(k=>{ if(db[k]!==null && db[k]!==undefined) p[k]=Number(db[k]); }); PRICING=p; if(db.villages && typeof db.villages==='object'){ Object.keys(db.villages).forEach(k=>{ if(VILLAGE_KM[k]!==undefined) VILLAGE_KM[k]=Number(db.villages[k]); }); } }
 async function loadPricingFromDB(){
   try{
     let {data, error} = await sb.from('pricing').select('*').eq('id',1).maybeSingle();
@@ -212,13 +212,14 @@ function renderPricingForm(){
   html+=f('За 1 км по городу','pr_city_per_km',PRICING.city_per_km,'₸');
   html+=f('Минимальная цена','pr_city_min',PRICING.city_min,'₸');
   html+=f('До скольки км - город','pr_city_max_km',PRICING.city_max_km,'км');
-  html+='<div class="price-group">🏘 ПО РАЙОНУ / ДО 30 КМ</div>';
+  html+='<div class="price-group">🏘 ПО РАЙОНУ</div>';
   html+=f('Посадка / база по району','pr_district_base',PRICING.district_base,'₸');
   html+=f('За 1 км по району','pr_district_per_km',PRICING.district_per_km,'₸');
   html+=f('До скольки км - район','pr_district_max_km',PRICING.district_max_km,'км');
-  html+='<div class="price-group">🛣 МЕЖГОРОД / БОЛЬШЕ 30 КМ</div>';
+  html+='<div class="price-group">🛣 МЕЖГОРОД</div>';
   html+=f('Посадка / база межгород','pr_inter_base',PRICING.inter_base,'₸');
   html+=f('За 1 км межгород','pr_inter_per_km',PRICING.inter_per_km,'₸');
+  html+=f('До скольки км - межгород','pr_inter_max_km',PRICING.inter_max_km,'км');
   html+='<div class="price-group">🌙 НОЧЬ И ДОПЛАТЫ</div>';
   html+=f('Ночная наценка','pr_night_percent',PRICING.night_percent,'%');
   html+=f('Ночь с (час)','pr_night_from',PRICING.night_from,'ч');
@@ -241,17 +242,17 @@ function renderPricingForm(){
 function updatePricingPreview(){
   let el=document.getElementById('pricingPreview'); if(!el) return;
   let ex=(km)=>calcPreview(km);
-  el.innerHTML=`<b>Пример с текущими ставками:</b><br>По городу 2 км = ${ex(2)} ₸ • Камышинка 12 км = ${ex(12)} ₸ • Крюковка 25 км = ${ex(25)} ₸ • Зевакино 52 км = ${ex(52)} ₸ • Усть-Каменогорск 105 км = ${ex(105)} ₸ • Семей 130 км = ${ex(130)} ₸<br><small>Город: до ${PRICING.city_max_km} км • Район: до ${PRICING.district_max_km} км • Ночь: +${PRICING.night_percent}% с ${PRICING.night_from}:00 до ${PRICING.night_to}:00 • Комиссия тебе: ${PRICING.commission_percent}% • Округление до ${PRICING.round_to} ₸</small>`;
+  el.innerHTML=`<b>Пример с текущими ставками:</b><br>По городу 2 км = ${ex(2)} ₸ • Камышинка 12 км = ${ex(12)} ₸ • Крюковка 25 км = ${ex(25)} ₸ • Зевакино 52 км = ${ex(52)} ₸ • Усть-Каменогорск 105 км = ${ex(105)} ₸ • Семей 130 км = ${ex(130)} ₸<br><small>Город: до ${PRICING.city_max_km} км • Район: до ${PRICING.district_max_km} км • Межгород: до ${PRICING.inter_max_km} км • Ночь: +${PRICING.night_percent}% с ${PRICING.night_from}:00 до ${PRICING.night_to}:00 • Комиссия тебе: ${PRICING.commission_percent}% • Округление до ${PRICING.round_to} ₸</small>`;
 }
 function calcPreview(km){ let base; if(km<=PRICING.city_max_km) base=PRICING.city_base+km*PRICING.city_per_km; else if(km<=PRICING.district_max_km) base=PRICING.district_base+km*PRICING.district_per_km; else base=PRICING.inter_base+km*PRICING.inter_per_km; let p=Math.max(PRICING.city_min, PRICING.min_price, base); p=Math.round(p/PRICING.round_to)*PRICING.round_to; return p; }
 async function savePricing(){
   if(!isAdminDriver()) return alert('Только админ может менять цены');
-  let payload={id:1, city_base:getNum('pr_city_base',150), city_per_km:getNum('pr_city_per_km',120), city_min:getNum('pr_city_min',500), city_max_km:getNum('pr_city_max_km',2), district_base:getNum('pr_district_base',500), district_per_km:getNum('pr_district_per_km',150), district_max_km:getNum('pr_district_max_km',30), inter_base:getNum('pr_inter_base',1000), inter_per_km:getNum('pr_inter_per_km',180), night_percent:getNum('pr_night_percent',0), night_from:getNum('pr_night_from',23), night_to:getNum('pr_night_to',6), waiting_free_min:getNum('pr_waiting_free_min',5), waiting_per_min:getNum('pr_waiting_per_min',50), extra_passenger:getNum('pr_extra_passenger',0), luggage:getNum('pr_luggage',0), child_seat:getNum('pr_child_seat',0), commission_percent:getNum('pr_commission_percent',10), min_price:getNum('pr_min_price',500), round_to:getNum('pr_round_to',10), updated_at:new Date().toISOString()};
+  let payload={id:1, city_base:getNum('pr_city_base',150), city_per_km:getNum('pr_city_per_km',120), city_min:getNum('pr_city_min',500), city_max_km:getNum('pr_city_max_km',2), district_base:getNum('pr_district_base',500), district_per_km:getNum('pr_district_per_km',150), district_max_km:getNum('pr_district_max_km',30), inter_base:getNum('pr_inter_base',1000), inter_per_km:getNum('pr_inter_per_km',180), inter_max_km:getNum('pr_inter_max_km',150), night_percent:getNum('pr_night_percent',0), night_from:getNum('pr_night_from',23), night_to:getNum('pr_night_to',6), waiting_free_min:getNum('pr_waiting_free_min',5), waiting_per_min:getNum('pr_waiting_per_min',50), extra_passenger:getNum('pr_extra_passenger',0), luggage:getNum('pr_luggage',0), child_seat:getNum('pr_child_seat',0), commission_percent:getNum('pr_commission_percent',10), min_price:getNum('pr_min_price',500), round_to:getNum('pr_round_to',10), updated_at:new Date().toISOString()};
   let villages={}; Object.keys(VILLAGE_KM).forEach(k=>{ let inp=document.getElementById('village_'+k); if(inp){ let v=parseFloat(inp.value); if(!isNaN(v)&&v>0) villages[k]=v; } });
   payload.villages=villages;
   document.getElementById('pricingStatus').textContent='Сохранение...';
   let {error}=await sb.from('pricing').upsert([payload],{onConflict:'id'});
-  if(error) return alert('Ошибка сохранения: '+error.message+'\nЕсли пишет column district_... does not exist - выполни ALTER TABLE из Шага 1');
+  if(error) return alert('Ошибка сохранения: '+error.message+'\nЕсли пишет column inter_max_km does not exist - выполни ALTER TABLE из Шага 1');
   pricingToApp(payload); renderVillageList(); renderPricingForm(); recalcAfterFrom();
   document.getElementById('pricingStatus').textContent='Сохранено в Supabase ✅';
   alert('Цены сохранены в Supabase ✅ Теперь у всех пассажиров новая цена');
