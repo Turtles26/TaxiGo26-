@@ -47,6 +47,11 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
 .badge-blocked{background:#e53935;color:#fff}
 .mini-btn{padding:8px 6px;font-size:12px;border-radius:10px;border:none;font-weight:800;cursor:pointer;flex:1}
 .mini-row{display:flex;gap:6px;margin-top:8px}
+.drop-btn{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;margin-bottom:10px;font-size:16px;background:#fff;text-align:left;cursor:pointer;font-weight:700}
+.drop-list{border:2px solid #eee;border-radius:12px;margin:-6px 0 10px;max-height:280px;overflow-y:auto;background:#fff}
+.drop-group{background:#FFD500;padding:8px 12px;font-weight:900;font-size:14px;position:sticky;top:0}
+.drop-item{width:100%;padding:12px;text-align:left;border:none;border-bottom:1px solid #eee;background:#fff;font-size:16px;cursor:pointer}
+.drop-item:active{background:#FFD500}
 </style></head><body>
 <div class="tabs"><button class="active" onclick="show('p',this)">🧑 Пассажир</button><button onclick="show('d',this)">🚕 Водитель</button><button id="adminTab" class="hidden" onclick="show('a',this)">🛠 Админ</button></div>
 
@@ -61,8 +66,61 @@ input,select{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;ma
     <button class="btn btn-here" id="hereBtn" onclick="setMyLocation()">📍 Я ЗДЕСЬ, ЗАБРАТЬ ОТСЮДА</button>
     <div class="lbl lbl-big">🏁 КУДА ЕХАТЬ:</div>
     <input id="to" value="Выбери из списка или ткни на карту">
-    <select id="toSel" onchange="setInter()"><option value="">— Выбери населенный пункт —</option><optgroup label="Вавилонский округ"><option value="12|с. Камышинка">с. Камышинка, 12 км</option><option value="17|с. Пруггерово">с. Пруггерово, 17 км</option><option value="18|с. Сугатовка">с. Сугатовка, 18 км</option><option value="23|с. Горкуново">с. Горкуново, 23 км</option><option value="23|с. Кенюхово">с. Кенюхово, 23 км</option></optgroup><optgroup label="Верх-Убинский округ"><option value="43|с. Верх-Уба">с. Верх-Уба, 43 км</option></optgroup><optgroup label="Волчанский округ"><option value="17|с. Березовка">с. Березовка, 17 км</option><option value="22|с. Волчанка">с. Волчанка, 22 км</option><option value="25|с. Крюковка">с. Крюковка, 25 км</option><option value="34|с. Кандыковка">с. Кандыковка, 34 км</option><option value="41|с. Большая речка">с. Большая речка, 41 км</option></optgroup><optgroup label="Выдрихинский округ"><option value="10|с. Межовка">с. Межовка, 10 км</option><option value="20|с. Выдриха">с. Выдриха, 20 км</option></optgroup><optgroup label="Зевакинский округ"><option value="52|с. Зевакино">с. Зевакино, 52 км</option><option value="53|с. Новая Убинка">с. Новая Убинка, 53 км</option><option value="55|с. Убинка">с. Убинка, 55 км</option></optgroup><optgroup label="Каменевский округ"><option value="16|с. Коневка">с. Коневка, 16 км</option><option value="18|с. Рулиха">с. Рулиха, 18 км</option><option value="20|с. Рассыпное">с. Рассыпное, 20 км</option><option value="23|ст. Рулиха">ст. Рулиха, 23 км</option><option value="27|с. Михайловка">с. Михайловка, 27 км</option></optgroup><optgroup label="Октябрьский округ"><option value="10|с. Октябрьское">с. Октябрьское, 10 км</option><option value="16|с. Садовое">с. Садовое, 16 км</option><option value="25|с. Луговое">с. Луговое, 25 км</option></optgroup><optgroup label="Первомайская п.а."><option value="50|п. Первомайский">п. Первомайский, 50 км</option><option value="55|с. Ново-Ильинка">с. Ново-Ильинка, 55 км</option><option value="55|с. Барашки">с. Барашки, 55 км</option></optgroup><optgroup label="Разинский округ"><option value="6|с. Красная Шемонаиха">с. Красная Шемонаиха, 6 км</option><option value="13|с. Белый Камень">с. Белый Камень, 13 км</option><option value="20|с. Медведка">с. Медведка, 20 км</option></optgroup><optgroup label="Усть-Таловская п.а."><option value="5|с. Березовка">с. Березовка, 5 км</option><option value="9|с. Половинка">с. Половинка, 9 км</option><option value="10|п. Усть-Таловка">п. Усть-Таловка, 10 км</option><option value="21|с. Заречное">с. Заречное, 21 км</option></optgroup></select>
-    <select id="toCitySel" onchange="setCity()"><option value="">— Выбери город —</option><option value="2|г. Шемонаиха">г. Шемонаиха</option><option value="105|г. Усть-Каменогорск">г. Усть-Каменогорск, 105 км</option><option value="130|г. Семей">г. Семей, 130 км</option></select>
+    <button class="drop-btn" id="toSelBtn" onclick="toggleList('toSelList')">🏘 Выбери село ↓</button>
+    <div id="toSelList" class="drop-list hidden">
+      <div class="drop-group">Вавилонский округ</div>
+      <button class="drop-item" onclick="setInterCustom(12,'с. Камышинка')">с. Камышинка, 12 км</button>
+      <button class="drop-item" onclick="setInterCustom(17,'с. Пруггерово')">с. Пруггерово, 17 км</button>
+      <button class="drop-item" onclick="setInterCustom(18,'с. Сугатовка')">с. Сугатовка, 18 км</button>
+      <button class="drop-item" onclick="setInterCustom(23,'с. Горкуново')">с. Горкуново, 23 км</button>
+      <button class="drop-item" onclick="setInterCustom(23,'с. Кенюхово')">с. Кенюхово, 23 км</button>
+      <div class="drop-group">Верх-Убинский округ</div>
+      <button class="drop-item" onclick="setInterCustom(43,'с. Верх-Уба')">с. Верх-Уба, 43 км</button>
+      <div class="drop-group">Волчанский округ</div>
+      <button class="drop-item" onclick="setInterCustom(17,'с. Березовка')">с. Березовка, 17 км</button>
+      <button class="drop-item" onclick="setInterCustom(22,'с. Волчанка')">с. Волчанка, 22 км</button>
+      <button class="drop-item" onclick="setInterCustom(25,'с. Крюковка')">с. Крюковка, 25 км</button>
+      <button class="drop-item" onclick="setInterCustom(34,'с. Кандыковка')">с. Кандыковка, 34 км</button>
+      <button class="drop-item" onclick="setInterCustom(41,'с. Большая речка')">с. Большая речка, 41 км</button>
+      <div class="drop-group">Выдрихинский округ</div>
+      <button class="drop-item" onclick="setInterCustom(10,'с. Межовка')">с. Межовка, 10 км</button>
+      <button class="drop-item" onclick="setInterCustom(20,'с. Выдриха')">с. Выдриха, 20 км</button>
+      <div class="drop-group">Зевакинский округ</div>
+      <button class="drop-item" onclick="setInterCustom(52,'с. Зевакино')">с. Зевакино, 52 км</button>
+      <button class="drop-item" onclick="setInterCustom(53,'с. Новая Убинка')">с. Новая Убинка, 53 км</button>
+      <button class="drop-item" onclick="setInterCustom(55,'с. Убинка')">с. Убинка, 55 км</button>
+      <div class="drop-group">Каменевский округ</div>
+      <button class="drop-item" onclick="setInterCustom(16,'с. Коневка')">с. Коневка, 16 км</button>
+      <button class="drop-item" onclick="setInterCustom(18,'с. Рулиха')">с. Рулиха, 18 км</button>
+      <button class="drop-item" onclick="setInterCustom(20,'с. Рассыпное')">с. Рассыпное, 20 км</button>
+      <button class="drop-item" onclick="setInterCustom(23,'ст. Рулиха')">ст. Рулиха, 23 км</button>
+      <button class="drop-item" onclick="setInterCustom(27,'с. Михайловка')">с. Михайловка, 27 км</button>
+      <div class="drop-group">Октябрьский округ</div>
+      <button class="drop-item" onclick="setInterCustom(10,'с. Октябрьское')">с. Октябрьское, 10 км</button>
+      <button class="drop-item" onclick="setInterCustom(16,'с. Садовое')">с. Садовое, 16 км</button>
+      <button class="drop-item" onclick="setInterCustom(25,'с. Луговое')">с. Луговое, 25 км</button>
+      <div class="drop-group">Первомайская п.а.</div>
+      <button class="drop-item" onclick="setInterCustom(50,'п. Первомайский')">п. Первомайский, 50 км</button>
+      <button class="drop-item" onclick="setInterCustom(55,'с. Ново-Ильинка')">с. Ново-Ильинка, 55 км</button>
+      <button class="drop-item" onclick="setInterCustom(55,'с. Барашки')">с. Барашки, 55 км</button>
+      <div class="drop-group">Разинский округ</div>
+      <button class="drop-item" onclick="setInterCustom(6,'с. Красная Шемонаиха')">с. Красная Шемонаиха, 6 км</button>
+      <button class="drop-item" onclick="setInterCustom(13,'с. Белый Камень')">с. Белый Камень, 13 км</button>
+      <button class="drop-item" onclick="setInterCustom(20,'с. Медведка')">с. Медведка, 20 км</button>
+      <div class="drop-group">Усть-Таловская п.а.</div>
+      <button class="drop-item" onclick="setInterCustom(5,'с. Березовка')">с. Березовка, 5 км</button>
+      <button class="drop-item" onclick="setInterCustom(9,'с. Половинка')">с. Половинка, 9 км</button>
+      <button class="drop-item" onclick="setInterCustom(10,'п. Усть-Таловка')">п. Усть-Таловка, 10 км</button>
+      <button class="drop-item" onclick="setInterCustom(21,'с. Заречное')">с. Заречное, 21 км</button>
+    </div>
+    <button class="drop-btn" id="toCityBtn" onclick="toggleList('toCityList')">🏙 Выбери город ↓</button>
+    <div id="toCityList" class="drop-list hidden">
+      <button class="drop-item" onclick="setCityCustom(2,'г. Шемонаиха')">г. Шемонаиха</button>
+      <button class="drop-item" onclick="setCityCustom(105,'г. Усть-Каменогорск')">г. Усть-Каменогорск, 105 км</button>
+      <button class="drop-item" onclick="setCityCustom(130,'г. Семей')">г. Семей, 130 км</button>
+    </div>
+    <input type="hidden" id="toSel" value="">
+    <input type="hidden" id="toCitySel" value="">
     <div class="row"><span>Расстояние</span><b id="km">—</b></div>
     <div class="row"><span>Тип</span><b id="type">Выбери куда ехать</b></div>
     <div class="row"><span>Цена</span><b id="priceTxt">—</b></div>
@@ -216,32 +274,11 @@ function isFromInShemonaikha(){
 }
 function calc(km){ return km>25 ? Math.round((1000+km*180)/10)*10 : Math.round(Math.max(500,150+km*120)/10)*10; }
 function upd(km,label){ kmVal=km; price=calc(km); document.getElementById('km').textContent=km.toFixed(1)+' км'; document.getElementById('type').textContent= label; document.getElementById('priceTxt').textContent=price+' ₸'; document.getElementById('priceBtn').textContent=price+' ₸'; }
-function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let citySel=document.getElementById('toCitySel'); if(citySel) citySel.value=''; toLat=null; toLng=null; let [d,n]=v.split('|'); document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(fromV){ upd(fromV.km+ +d, fromV.name+' -> '+n+' (через Шемонаиху)'); } else { upd(+d,n); } }
-function setCity(){
-  let v=document.getElementById('toCitySel').value; if(!v) return;
-  let sel=document.getElementById('toSel'); if(sel) sel.value='';
-  toLat=null; toLng=null;
-  let [d,n]=v.split('|'); d=+d;
-  document.getElementById('to').value=n;
-  let fromV=getFromVillageKm();
-  if(n.includes('Шемонаиха')){
-    if(fromV){
-      upd(fromV.km, fromV.name+' -> г. Шемонаиха');
-    } else if(isFromInShemonaikha()){
-      upd(2,'По городу Шемонаиха');
-    } else {
-      let mapKm = 2;
-      try{ if(window.map && fromLat) mapKm = Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){}
-      upd(Math.round(mapKm*10)/10,'г. Шемонаиха');
-    }
-  } else {
-    if(fromV){
-      upd(d+fromV.km, fromV.name+' -> '+n);
-    } else {
-      upd(d,n);
-    }
-  }
-}
+function toggleList(id){ let el=document.getElementById(id); if(!el) return; let wasHidden=el.classList.contains('hidden'); document.getElementById('toSelList').classList.add('hidden'); document.getElementById('toCityList').classList.add('hidden'); if(wasHidden) el.classList.remove('hidden'); }
+function setInterCustom(d,n){ document.getElementById('toSel').value=d+'|'+n; document.getElementById('toCitySel').value=''; document.getElementById('toCityBtn').textContent='🏙 Выбери город ↓'; document.getElementById('toSelBtn').textContent='🏘 '+n+' ↓'; document.getElementById('toSelList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(fromV){ upd(fromV.km+ +d, fromV.name+' -> '+n+' (через Шемонаиху)'); } else { upd(+d,n); } }
+function setCityCustom(d,n){ document.getElementById('toCitySel').value=d+'|'+n; document.getElementById('toSel').value=''; document.getElementById('toSelBtn').textContent='🏘 Выбери село ↓'; document.getElementById('toCityBtn').textContent='🏙 '+n+' ↓'; document.getElementById('toCityList').classList.add('hidden'); toLat=null; toLng=null; document.getElementById('to').value=n; let fromV=getFromVillageKm(); if(n.includes('Шемонаиха')){ if(fromV){ upd(fromV.km, fromV.name+' -> г. Шемонаиха'); } else if(isFromInShemonaikha()){ upd(2,'По городу Шемонаиха'); } else { let mapKm=2; try{ if(window.map && fromLat) mapKm=Math.max(2, map.distance([fromLat,fromLng],[50.629,81.904])/1000); }catch(e){} upd(Math.round(mapKm*10)/10,'г. Шемонаиха'); } } else { if(fromV){ upd(d+fromV.km, fromV.name+' -> '+n); } else { upd(d,n); } } }
+function setInter(){ let v=document.getElementById('toSel').value; if(!v) return; let [d,n]=v.split('|'); setInterCustom(+d,n); }
+function setCity(){ let v=document.getElementById('toCitySel').value; if(!v) return; let [d,n]=v.split('|'); setCityCustom(+d,n); }
 function show(id,btn){ if(id==='a' && !isAdminDriver()){ alert('Админка доступна только админу'); return; } document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+id).classList.add('active'); if(id==='a'){ loadAdmin(); loadAdminDrivers(); } }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 async function installApp(e){ if(e) e.stopPropagation(); if(window.matchMedia('(display-mode: standalone)').matches){alert('Уже установлено');return} if(deferredPrompt){deferredPrompt.prompt(); let r=await deferredPrompt.userChoice; deferredPrompt=null; return} if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){alert('На Айфоне: Поделиться → На экран «Домой» → Добавить')} else {alert('Нажми три точки ⋮ → Добавить на главный экран')} }
@@ -302,7 +339,7 @@ async function applyFrom(lat,lng,label){
   }
 }
 async function setMyLocation(){ let btn=document.getElementById('hereBtn'); btn.textContent='⏳ Ищу тебя...'; document.getElementById('from').value='Ищу твою точку...'; if(navigator.geolocation){ try{ let pos = await new Promise((res,rej)=>{ let t=setTimeout(()=>rej('timeout'),3000); navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)},{timeout:3000, enableHighAccuracy:true, maximumAge:60000}); }); await applyFrom(pos.coords.latitude, pos.coords.longitude, 'Моё местоположение'); return; }catch(e){} } try{ let r = await fetch('https://ipapi.co/json/').then(x=>x.json()); if(r && r.latitude && r.longitude){ await applyFrom(r.latitude, r.longitude, 'Твоё местоположение (по сети), '+(r.city||'Шемонаиха')); return; } }catch(e){} let c=map.getCenter(); await applyFrom(c.lat, c.lng, 'Центр карты'); }
-map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; let cs=document.getElementById('toCitySel'); if(cs) cs.value=''; let d=map.distance([fromLat,fromLng],e.latlng)/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); });
+map.on('click',e=>{ toLat=e.latlng.lat; toLng=e.latlng.lng; if(markerTo) markerTo.remove(); markerTo=L.marker(e.latlng, {icon: L.icon({iconUrl:'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize:[25,41], iconAnchor:[12,41]})}).addTo(map).bindPopup('🔴 КУДА: отвезти сюда').openPopup(); document.getElementById('to').value='Точка на карте 📍 ('+toLat.toFixed(4)+', '+toLng.toFixed(4)+')'; document.getElementById('toSel').value=''; document.getElementById('toCitySel').value=''; document.getElementById('toSelBtn').textContent='🏘 Выбери село ↓'; document.getElementById('toCityBtn').textContent='🏙 Выбери город ↓'; let d=map.distance([fromLat,fromLng],e.latlng)/1000; let lbl = (isPointInShemonaikha(fromLat,fromLng) && isPointInShemonaikha(toLat,toLng) && !getFromVillageKm()) ? 'По городу Шемонаиха' : 'По карте'; upd(Math.max(0.5,d),lbl); });
 sb.from('orders').select('id').limit(1).then(({error})=>{ document.getElementById('conn').textContent = error ? '❌ Ошибка: '+error.message : '✅ Сервер подключён'; });
 function clearDriverMarker(){ if(driverMarker){ driverMarker.remove(); driverMarker=null; } if(driverWatchTimer){ clearInterval(driverWatchTimer); driverWatchTimer=null; } lastDriverPos=null; }
 function startWatchDriver(driverId){
