@@ -242,9 +242,9 @@ function renderPricingForm(){
 function updatePricingPreview(){
   let el=document.getElementById('pricingPreview'); if(!el) return;
   let ex=(km)=>calcPreview(km);
-  el.innerHTML=`<b>Пример с текущими ставками:</b><br>По городу 2 км = ${ex(2)} ₸ (посадка ${PRICING.city_base} ₸) • По городу 3,5 км, больше 2 км = ${ex(3.5)} ₸ (посадка по району ${PRICING.district_base} ₸) • Камышинка 12 км = ${ex(12)} ₸ • Крюковка 25 км = ${ex(25)} ₸ • Зевакино 52 км = ${ex(52)} ₸ • Усть-Каменогорск 105 км = ${ex(105)} ₸ • Семей 130 км = ${ex(130)} ₸<br><small>Город: до ${PRICING.city_max_km} км • Район: до ${PRICING.district_max_km} км • Межгород: до ${PRICING.inter_max_km} км • Ночь: +${PRICING.night_percent}% с ${PRICING.night_from}:00 до ${PRICING.night_to}:00 • Комиссия тебе: ${PRICING.commission_percent}% • Округление до ${PRICING.round_to} ₸</small>`;
+  el.innerHTML=`<b>Пример с текущими ставками:</b><br>По городу 2 км = ${ex(2)} ₸ (посадка ${PRICING.city_base} ₸, минимум ${PRICING.city_min} ₸) • По городу 3,5 км, больше 2 км = ${ex(3.5)} ₸ (посадка по району ${PRICING.district_base} ₸) • Камышинка 12 км = ${ex(12)} ₸ • Крюковка 25 км = ${ex(25)} ₸ • Зевакино 52 км = ${ex(52)} ₸ • Усть-Каменогорск 105 км = ${ex(105)} ₸ • Семей 130 км = ${ex(130)} ₸<br><small>Город: до ${PRICING.city_max_km} км • Район: до ${PRICING.district_max_km} км • Межгород: до ${PRICING.inter_max_km} км • Ночь: +${PRICING.night_percent}% с ${PRICING.night_from}:00 до ${PRICING.night_to}:00 • Комиссия тебе: ${PRICING.commission_percent}% • Округление до ${PRICING.round_to} ₸</small>`;
 }
-function calcPreview(km){ let base; if(km<=PRICING.city_max_km) base=PRICING.city_base+km*PRICING.city_per_km; else if(km<=PRICING.district_max_km) base=PRICING.district_base+km*PRICING.district_per_km; else base=PRICING.inter_base+km*PRICING.inter_per_km; let p=Math.max(PRICING.city_min, PRICING.min_price, base); p=Math.round(p/PRICING.round_to)*PRICING.round_to; return p; }
+function calcPreview(km){ let base; let isCity = km<=PRICING.city_max_km; if(isCity) base=PRICING.city_base+km*PRICING.city_per_km; else if(km<=PRICING.district_max_km) base=PRICING.district_base+km*PRICING.district_per_km; else base=PRICING.inter_base+km*PRICING.inter_per_km; let p = isCity ? Math.max(PRICING.city_min, base) : base; p=Math.round(p/PRICING.round_to)*PRICING.round_to; return p; }
 async function savePricing(){
   if(!isAdminDriver()) return alert('Только админ может менять цены');
   let payload={id:1, city_base:getNum('pr_city_base',150), city_per_km:getNum('pr_city_per_km',120), city_min:getNum('pr_city_min',1000), city_max_km:getNum('pr_city_max_km',2), district_base:getNum('pr_district_base',500), district_per_km:getNum('pr_district_per_km',150), district_max_km:getNum('pr_district_max_km',60), inter_base:getNum('pr_inter_base',10000), inter_per_km:getNum('pr_inter_per_km',180), inter_max_km:getNum('pr_inter_max_km',150), night_percent:getNum('pr_night_percent',0), night_from:getNum('pr_night_from',23), night_to:getNum('pr_night_to',6), waiting_free_min:getNum('pr_waiting_free_min',5), waiting_per_min:getNum('pr_waiting_per_min',50), extra_passenger:getNum('pr_extra_passenger',0), luggage:getNum('pr_luggage',0), child_seat:getNum('pr_child_seat',0), commission_percent:getNum('pr_commission_percent',10), min_price:getNum('pr_min_price',500), round_to:getNum('pr_round_to',10), updated_at:new Date().toISOString()};
@@ -345,10 +345,11 @@ function isNightNow(){
 }
 function calc(km){
   let base;
-  if(km <= PRICING.city_max_km){ base = PRICING.city_base + km*PRICING.city_per_km; }
+  let isCity = km <= PRICING.city_max_km;
+  if(isCity){ base = PRICING.city_base + km*PRICING.city_per_km; }
   else if(km <= PRICING.district_max_km){ base = PRICING.district_base + km*PRICING.district_per_km; }
   else { base = PRICING.inter_base + km*PRICING.inter_per_km; }
-  let p = Math.max(PRICING.city_min, PRICING.min_price, base);
+  let p = isCity ? Math.max(PRICING.city_min, base) : base;
   if(isNightNow() && PRICING.night_percent>0){ p = p * (1 + PRICING.night_percent/100); }
   p = Math.round(p/PRICING.round_to)*PRICING.round_to;
   return p;
